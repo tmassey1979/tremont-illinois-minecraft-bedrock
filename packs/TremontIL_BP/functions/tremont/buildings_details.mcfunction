@@ -1,0 +1,1 @@
+# Placeholder – windows, doors, banners
