@@ -11,6 +11,7 @@ public partial class MainPage : ContentPage
     PackData? _pack;
     float _mpp = 0.45f;
     bool _walkMode;
+    const float PlayerRadius = 0.4f;
 
     public MainPage()
     {
@@ -22,9 +23,10 @@ public partial class MainPage : ContentPage
     {
         try
         {
-            _pack = await PackData.LoadBundledAsync("CityPacks/tremont-il.json");
+            _pack = await PackData.LoadAllBundledAsync();
             GoToSpawn();
-            StatusLabel.Text = $"{_pack.Name}  ·  {_pack.Buildings.Count} buildings  ·  {_pack.Pois.Count} POIs";
+            StatusLabel.Text =
+                $"{_pack.Name}  ·  {_pack.Buildings.Count} buildings  ·  {_pack.Pois.Count} POIs  ·  {_pack.PackCount} pack(s)";
             TitleLabel.Text = "EarthBlocks — " + _pack.Name;
         }
         catch (Exception ex)
@@ -76,7 +78,6 @@ public partial class MainPage : ContentPage
     void OnModeMap(object? s, EventArgs e)
     {
         _walkMode = false;
-        _mpp = 0.45f;
         UpdateHint();
         MapView.Invalidate();
     }
@@ -88,11 +89,25 @@ public partial class MainPage : ContentPage
         MapView.Invalidate();
     }
 
+    void OnZoomIn(object? s, EventArgs e)
+    {
+        if (_walkMode) return;
+        _mpp = Math.Max(0.12f, _mpp * 0.75f);
+        MapView.Invalidate();
+    }
+
+    void OnZoomOut(object? s, EventArgs e)
+    {
+        if (_walkMode) return;
+        _mpp = Math.Min(3f, _mpp * 1.35f);
+        MapView.Invalidate();
+    }
+
     void UpdateHint()
     {
         HintLabel.Text = _walkMode
-            ? "Walk: left drag move · right drag look"
-            : "Map: drag to pan · POI buttons to jump";
+            ? "Walk: left = move · right = look · collision on"
+            : "Map: drag pan · +/- zoom · POI jump";
     }
 
     void OnStartInteraction(object? sender, TouchEventArgs e)
@@ -120,9 +135,10 @@ public partial class MainPage : ContentPage
             {
                 float yawR = _yaw * (float)(Math.PI / 180.0);
                 float fx = MathF.Sin(yawR), fz = MathF.Cos(yawR);
-                float speed = 0.08f;
-                _camX += (-dy * fx + dx * fz) * speed;
-                _camZ += (-dy * fz - dx * fx) * speed;
+                float speed = 0.1f;
+                float nx = _camX + (-dy * fx + dx * fz) * speed;
+                float nz = _camZ + (-dy * fz - dx * fx) * speed;
+                TryMove(nx, nz);
             }
             else
             {
@@ -138,6 +154,27 @@ public partial class MainPage : ContentPage
     }
 
     void OnEndInteraction(object? sender, TouchEventArgs e) => _dragging = false;
+
+    void TryMove(float nx, float nz)
+    {
+        if (!Collides(nx, _camZ)) _camX = nx;
+        if (!Collides(_camX, nz)) _camZ = nz;
+    }
+
+    bool Collides(float x, float z)
+    {
+        if (_pack == null) return false;
+        foreach (var b in _pack.Buildings)
+        {
+            if (b.Min is not { Length: >= 3 } || b.Max is not { Length: >= 3 }) continue;
+            if (b.Max[1] < 0.5f) continue;
+            float x0 = b.Min[0] - PlayerRadius, x1 = b.Max[0] + PlayerRadius;
+            float z0 = b.Min[2] - PlayerRadius, z1 = b.Max[2] + PlayerRadius;
+            if (x >= x0 && x <= x1 && z >= z0 && z <= z1)
+                return true;
+        }
+        return false;
+    }
 
     void Paint(ICanvas canvas, RectF dirty)
     {
@@ -183,7 +220,7 @@ public partial class MainPage : ContentPage
         canvas.FillCircle(cx, cy, 7);
         canvas.FontColor = Colors.White;
         canvas.FontSize = 12;
-        canvas.DrawString($"{_camX:0}, {_camZ:0}", 12, dirty.Height - 28, HorizontalAlignment.Left);
+        canvas.DrawString($"{_camX:0}, {_camZ:0}  zoom {_mpp:0.00}", 12, dirty.Height - 28, HorizontalAlignment.Left);
     }
 
     void PaintWalk(ICanvas canvas, RectF dirty)
@@ -197,7 +234,6 @@ public partial class MainPage : ContentPage
         float horizon = dirty.Height * 0.45f;
         float yawR = _yaw * (float)(Math.PI / 180.0);
         float cos = MathF.Cos(yawR), sin = MathF.Sin(yawR);
-
         var draws = new List<(float depth, Action draw)>();
 
         void ProjectBox(float x0, float y0, float z0, float x1, float y1, float z1, Color color)
@@ -213,7 +249,6 @@ public partial class MainPage : ContentPage
                 float right = lx * cos - lz * sin;
                 corners[i++] = (right, y - _camY, depth);
             }
-
             float minD = float.MaxValue;
             for (int k = 0; k < 8; k++)
                 if (corners[k].z > 0.5f) minD = Math.Min(minD, corners[k].z);
@@ -268,7 +303,6 @@ public partial class MainPage : ContentPage
         canvas.StrokeSize = 1;
         canvas.DrawLine(cx - 8, dirty.Height * 0.5f, cx + 8, dirty.Height * 0.5f);
         canvas.DrawLine(cx, dirty.Height * 0.5f - 8, cx, dirty.Height * 0.5f + 8);
-
         canvas.FontColor = Colors.White;
         canvas.FontSize = 12;
         canvas.DrawString($"walk  {_camX:0},{_camZ:0}  yaw {_yaw:0}\u00b0", 12, dirty.Height - 28, HorizontalAlignment.Left);
@@ -296,6 +330,7 @@ public partial class MainPage : ContentPage
 public sealed class PackData
 {
     public string Name { get; set; } = "";
+    public int PackCount { get; set; } = 1;
     public List<Solid> Buildings { get; set; } = new();
     public List<Solid> Roads { get; set; } = new();
     public List<Poi> Pois { get; set; } = new();
@@ -315,7 +350,36 @@ public sealed class PackData
         public string? Type { get; set; }
     }
 
-    public static async Task<PackData> LoadBundledAsync(string logicalName)
+    public static async Task<PackData> LoadAllBundledAsync()
+    {
+        var names = new[] { "CityPacks/tremont-il.json" };
+        PackData? merged = null;
+        int loaded = 0;
+        foreach (var name in names)
+        {
+            try
+            {
+                var one = await LoadOneAsync(name);
+                loaded++;
+                if (merged == null) merged = one;
+                else
+                {
+                    merged.Buildings.AddRange(one.Buildings);
+                    merged.Roads.AddRange(one.Roads);
+                    merged.Pois.AddRange(one.Pois);
+                    if (merged.Name.IndexOf(one.Name, StringComparison.Ordinal) < 0)
+                        merged.Name += " + " + one.Name;
+                }
+            }
+            catch { }
+        }
+        if (merged == null)
+            throw new FileNotFoundException("No city packs in app package");
+        merged.PackCount = loaded;
+        return merged;
+    }
+
+    static async Task<PackData> LoadOneAsync(string logicalName)
     {
         await using var stream = await FileSystem.OpenAppPackageFileAsync(logicalName);
         using var reader = new StreamReader(stream);
@@ -341,7 +405,6 @@ public sealed class PackData
         }
         ReadSolids("buildings", pack.Buildings);
         ReadSolids("roads", pack.Roads);
-
         if (root.TryGetProperty("pois", out var pois))
         {
             foreach (var el in pois.EnumerateArray())
