@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Tremont High School",
+    "lat": 40.5272615,
+    "lon": -89.4959313,
+    "x": 1191,
+    "z": 1699,
+    "type": "school",
+    "class": "amenity"
+  },
+  {
+    "name": "Tremont Elementary School",
+    "lat": 40.5255948,
+    "lon": -89.4892645,
+    "x": 1755,
+    "z": 1513,
+    "type": "school",
+    "class": "amenity"
+  },
+  {
+    "name": "Tremont United Methodist Church",
+    "lat": 40.5269656,
+    "lon": -89.4923741,
+    "x": 1492,
+    "z": 1666,
+    "type": "place_of_worship",
+    "class": "amenity"
+  },
+  {
+    "name": "Tremont Baptist Church",
+    "lat": 40.5262944,
+    "lon": -89.4902218,
+    "x": 1674,
+    "z": 1591,
+    "type": "place_of_worship",
+    "class": "amenity"
+  },
+  {
+    "name": "Tremont District Public Library",
+    "lat": 40.5255937,
+    "lon": -89.4914954,
+    "x": 1566,
+    "z": 1513,
+    "type": "library",
+    "class": "amenity"
+  },
+  {
+    "name": "Tremont Post Office",
+    "lat": 40.5263826,
+    "lon": -89.4907779,
+    "x": 1627,
+    "z": 1601,
+    "type": "post_office",
+    "class": "amenity"
+  },
+  {
+    "name": "Tremont Fire Department",
+    "lat": 40.5247247,
+    "lon": -89.4907909,
+    "x": 1626,
+    "z": 1417,
+    "type": "fire_station",
+    "class": "amenity"
+  },
+  {
+    "name": "Cullinan Park",
+    "lat": 40.5182631,
+    "lon": -89.4964775,
+    "x": 1144,
+    "z": 697,
+    "type": "park",
+    "class": "leisure"
+  },
+  {
+    "name": "Perdue's Grill",
+    "lat": 40.5259588,
+    "lon": -89.4913373,
+    "x": 1579,
+    "z": 1554,
+    "type": "restaurant",
+    "class": "amenity"
+  },
+  {
+    "name": "Jack's Cafe",
+    "lat": 40.5253477,
+    "lon": -89.4735797,
+    "x": 3082,
+    "z": 1486,
+    "type": "cafe",
+    "class": "amenity"
+  }
+]

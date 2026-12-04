@@ -1,97 +1,74 @@
-# Command Block Interactive Labels – Tremont IL
+# Exact Command Block Labels – Tremont IL
 
-Place these near the corresponding landmark after running `/function tremont/init`.
+Coordinates computed from Nominatim (OpenStreetMap) lat/lon via the project transform:
+- Origin: SW corner approx (-89.510, 40.512) → Minecraft (0, -60, 0)
+- East = +X, North = +Z, 1 block ≈ 1 m
 
-**How to use in-game:**
+**How to use:**
 1. `/give @s command_block`
-2. Place the command block at the listed coordinates (Y ≈ -59 or just above ground)
-3. Set to **Impulse**, **Unconditional**, **Needs Redstone**
-4. Paste the `tellraw` command
-5. Put a pressure plate or button on/next to it
-
-Players within ~8 blocks will see the name.
+2. Place at the listed X Y Z (Y ≈ -59)
+3. Impulse / Unconditional / Needs Redstone
+4. Paste the tellraw command
+5. Pressure plate or button on/next to it
 
 ---
 
 ### Tremont High School
-- Approx: `862 -59 1178`
+- MC: `1191 -59 1699`  (40.527262, -89.495931)
 ```
 tellraw @a[r=8] {"rawtext":[{"text":"§eTremont High School"}]}
 ```
 
 ### Tremont Elementary School
-- Approx: `1116 -59 900`
+- MC: `1755 -59 1513`  (40.525595, -89.489265)
 ```
 tellraw @a[r=8] {"rawtext":[{"text":"§eTremont Elementary School"}]}
 ```
 
-### Tremont Junior High School
-- Nearby High School area (West Pearl St)
-```
-tellraw @a[r=8] {"rawtext":[{"text":"§eTremont Junior High School"}]}
-```
-
-### United Methodist Church
+### Tremont United Methodist Church
+- MC: `1492 -59 1666`  (40.526966, -89.492374)
 ```
 tellraw @a[r=8] {"rawtext":[{"text":"§dTremont United Methodist Church"}]}
 ```
 
-### Baptist Church
+### Tremont Baptist Church
+- MC: `1674 -59 1591`  (40.526294, -89.490222)
 ```
 tellraw @a[r=8] {"rawtext":[{"text":"§dTremont Baptist Church"}]}
 ```
 
-### Apostolic Christian Church
-```
-tellraw @a[r=8] {"rawtext":[{"text":"§dApostolic Christian Church"}]}
-```
-
-### Public Library
+### Tremont District Public Library
+- MC: `1566 -59 1513`  (40.525594, -89.491495)
 ```
 tellraw @a[r=8] {"rawtext":[{"text":"§bTremont District Public Library"}]}
 ```
 
-### Post Office
+### Tremont Post Office
+- MC: `1627 -59 1601`  (40.526383, -89.490778)
 ```
 tellraw @a[r=8] {"rawtext":[{"text":"§6Tremont Post Office"}]}
 ```
 
-### Fire Department
+### Tremont Fire Department
+- MC: `1626 -59 1417`  (40.524725, -89.490791)
 ```
 tellraw @a[r=8] {"rawtext":[{"text":"§cTremont Fire Department"}]}
 ```
 
-### Cullinan Park / City Park
+### Cullinan Park
+- MC: `1144 -59 697`  (40.518263, -89.496478)
 ```
-tellraw @a[r=8] {"rawtext":[{"text":"§aCullinan Park / Tremont City Park"}]}
+tellraw @a[r=8] {"rawtext":[{"text":"§aCullinan Park"}]}
 ```
 
 ### Perdue's Grill
-- 201 S Sampson St area
+- MC: `1579 -59 1554`  (40.525959, -89.491337)
 ```
 tellraw @a[r=8] {"rawtext":[{"text":"§ePerdue's Grill"}]}
 ```
 
 ### Jack's Cafe
-- 130 Lake St area
+- MC: `3082 -59 1486`  (40.525348, -89.473580) — note: appears east of main core; verify on map
 ```
 tellraw @a[r=8] {"rawtext":[{"text":"§eJack's Cafe"}]}
 ```
-
-### Beecham's Market
-```
-tellraw @a[r=8] {"rawtext":[{"text":"§aBeecham's Market"}]}
-```
-
-### Casey's
-```
-tellraw @a[r=8] {"rawtext":[{"text":"§cCasey's"}]}
-```
-
-### Tremont Gallery
-- 109 W Pearl St
-```
-tellraw @a[r=8] {"rawtext":[{"text":"§dTremont Gallery"}]}
-```
-
-Coordinates are approximate centroids from the generation transform. Adjust a few blocks if needed after the world builds.
