@@ -5,7 +5,7 @@ namespace EarthBlocksApp.Views;
 public partial class MainPage : ContentPage
 {
     float _camX = 1566, _camY = 1.7f, _camZ = 1513;
-    float _yaw;
+    float _yaw, _pitch;
     float _lastX, _lastY;
     bool _dragging;
     PackData? _pack;
@@ -26,8 +26,8 @@ public partial class MainPage : ContentPage
             _pack = await PackData.LoadAllBundledAsync();
             GoToSpawn();
             StatusLabel.Text =
-                $"{_pack.Name}  ·  {_pack.Buildings.Count} buildings  ·  {_pack.Pois.Count} POIs  ·  {_pack.PackCount} pack(s)";
-            TitleLabel.Text = "EarthBlocks — " + _pack.Name;
+                $"{_pack.Name}  ·  {_pack.Buildings.Count} bld  ·  {_pack.Pois.Count} POIs  ·  {_pack.PackCount} packs";
+            TitleLabel.Text = "EarthBlocks";
         }
         catch (Exception ex)
         {
@@ -65,6 +65,7 @@ public partial class MainPage : ContentPage
     void OnJumpLibrary(object? s, EventArgs e) => JumpToPoi("Library");
     void OnJumpFire(object? s, EventArgs e) => JumpToPoi("Fire");
     void OnJumpHs(object? s, EventArgs e) => JumpToPoi("High School");
+    void OnJumpSuburb(object? s, EventArgs e) => JumpToPoi("Demo Shop");
 
     async void OnShowPois(object? s, EventArgs e)
     {
@@ -75,19 +76,8 @@ public partial class MainPage : ContentPage
         JumpToPoi(pick);
     }
 
-    void OnModeMap(object? s, EventArgs e)
-    {
-        _walkMode = false;
-        UpdateHint();
-        MapView.Invalidate();
-    }
-
-    void OnModeWalk(object? s, EventArgs e)
-    {
-        _walkMode = true;
-        UpdateHint();
-        MapView.Invalidate();
-    }
+    void OnModeMap(object? s, EventArgs e) { _walkMode = false; UpdateHint(); MapView.Invalidate(); }
+    void OnModeWalk(object? s, EventArgs e) { _walkMode = true; UpdateHint(); MapView.Invalidate(); }
 
     void OnZoomIn(object? s, EventArgs e)
     {
@@ -99,24 +89,22 @@ public partial class MainPage : ContentPage
     void OnZoomOut(object? s, EventArgs e)
     {
         if (_walkMode) return;
-        _mpp = Math.Min(3f, _mpp * 1.35f);
+        _mpp = Math.Min(4f, _mpp * 1.35f);
         MapView.Invalidate();
     }
 
     void UpdateHint()
     {
         HintLabel.Text = _walkMode
-            ? "Walk: left = move · right = look · collision on"
-            : "Map: drag pan · +/- zoom · POI jump";
+            ? "Walk: left move · right look (yaw+pitch) · collision"
+            : "Map: pan · +/- zoom · POI / Suburb";
     }
 
     void OnStartInteraction(object? sender, TouchEventArgs e)
     {
         var t = e.Touches.FirstOrDefault();
         if (t == null) return;
-        _dragging = true;
-        _lastX = t.X;
-        _lastY = t.Y;
+        _dragging = true; _lastX = t.X; _lastY = t.Y;
     }
 
     void OnDragInteraction(object? sender, TouchEventArgs e)
@@ -125,8 +113,7 @@ public partial class MainPage : ContentPage
         var t = e.Touches.FirstOrDefault();
         if (t == null) return;
         float dx = t.X - _lastX, dy = t.Y - _lastY;
-        _lastX = t.X;
-        _lastY = t.Y;
+        _lastX = t.X; _lastY = t.Y;
 
         if (_walkMode)
         {
@@ -135,14 +122,16 @@ public partial class MainPage : ContentPage
             {
                 float yawR = _yaw * (float)(Math.PI / 180.0);
                 float fx = MathF.Sin(yawR), fz = MathF.Cos(yawR);
-                float speed = 0.1f;
-                float nx = _camX + (-dy * fx + dx * fz) * speed;
-                float nz = _camZ + (-dy * fz - dx * fx) * speed;
-                TryMove(nx, nz);
+                float speed = 0.12f;
+                TryMove(_camX + (-dy * fx + dx * fz) * speed,
+                        _camZ + (-dy * fz - dx * fx) * speed);
             }
             else
             {
-                _yaw += dx * 0.25f;
+                _yaw += dx * 0.28f;
+                _pitch -= dy * 0.2f;
+                if (_pitch > 40f) _pitch = 40f;
+                if (_pitch < -40f) _pitch = -40f;
             }
         }
         else
@@ -170,16 +159,50 @@ public partial class MainPage : ContentPage
             if (b.Max[1] < 0.5f) continue;
             float x0 = b.Min[0] - PlayerRadius, x1 = b.Max[0] + PlayerRadius;
             float z0 = b.Min[2] - PlayerRadius, z1 = b.Max[2] + PlayerRadius;
-            if (x >= x0 && x <= x1 && z >= z0 && z <= z1)
-                return true;
+            if (x >= x0 && x <= x1 && z >= z0 && z <= z1) return true;
         }
         return false;
     }
 
     void Paint(ICanvas canvas, RectF dirty)
     {
-        if (_walkMode) PaintWalk(canvas, dirty);
+        if (_walkMode) { PaintWalk(canvas, dirty); PaintMinimap(canvas, dirty); }
         else PaintMap(canvas, dirty);
+    }
+
+    void PaintMinimap(ICanvas canvas, RectF dirty)
+    {
+        const float size = 110f;
+        float ox = dirty.Width - size - 12, oy = 12;
+        canvas.FillColor = Color.FromRgba(0, 0, 0, 140);
+        canvas.FillRoundedRectangle(ox, oy, size, size, 8);
+        float mpp = 2.5f;
+        float cx = ox + size * 0.5f, cy = oy + size * 0.5f;
+        PointF W(float x, float z) => new(cx + (x - _camX) / mpp, cy - (z - _camZ) / mpp);
+        if (_pack != null)
+        {
+            foreach (var r in _pack.Roads)
+            {
+                if (r.Min is not { Length: >= 3 } || r.Max is not { Length: >= 3 }) continue;
+                var a = W(r.Min[0], r.Min[2]); var b = W(r.Max[0], r.Max[2]);
+                canvas.FillColor = Color.FromRgb(60, 60, 60);
+                canvas.FillRectangle(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y),
+                    Math.Max(1, Math.Abs(b.X - a.X)), Math.Max(1, Math.Abs(b.Y - a.Y)));
+            }
+            foreach (var b in _pack.Buildings)
+            {
+                if (b.Min is not { Length: >= 3 } || b.Max is not { Length: >= 3 }) continue;
+                var a = W(b.Min[0], b.Min[2]); var c = W(b.Max[0], b.Max[2]);
+                canvas.FillColor = Mat(b.Material);
+                canvas.FillRectangle(Math.Min(a.X, c.X), Math.Min(a.Y, c.Y),
+                    Math.Max(1, Math.Abs(c.X - a.X)), Math.Max(1, Math.Abs(c.Y - a.Y)));
+            }
+        }
+        canvas.FillColor = Colors.Yellow;
+        canvas.FillCircle(cx, cy, 4);
+        float yawR = _yaw * (float)(Math.PI / 180.0);
+        canvas.StrokeColor = Colors.Yellow; canvas.StrokeSize = 2;
+        canvas.DrawLine(cx, cy, cx + MathF.Sin(yawR) * 12, cy - MathF.Cos(yawR) * 12);
     }
 
     void PaintMap(ICanvas canvas, RectF dirty)
@@ -187,15 +210,12 @@ public partial class MainPage : ContentPage
         canvas.FillColor = Color.FromRgb(45, 90, 50);
         canvas.FillRectangle(dirty);
         float cx = dirty.Width * 0.5f, cy = dirty.Height * 0.5f;
-        PointF W(float x, float z) =>
-            new(cx + (x - _camX) / _mpp, cy - (z - _camZ) / _mpp);
-
+        PointF W(float x, float z) => new(cx + (x - _camX) / _mpp, cy - (z - _camZ) / _mpp);
         if (_pack == null) return;
         foreach (var r in _pack.Roads)
         {
             if (r.Min is not { Length: >= 3 } || r.Max is not { Length: >= 3 }) continue;
-            var a = W(r.Min[0], r.Min[2]);
-            var b = W(r.Max[0], r.Max[2]);
+            var a = W(r.Min[0], r.Min[2]); var b = W(r.Max[0], r.Max[2]);
             canvas.FillColor = Color.FromRgb(45, 45, 45);
             canvas.FillRectangle(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y),
                 Math.Max(2, Math.Abs(b.X - a.X)), Math.Max(2, Math.Abs(b.Y - a.Y)));
@@ -203,8 +223,7 @@ public partial class MainPage : ContentPage
         foreach (var b in _pack.Buildings)
         {
             if (b.Min is not { Length: >= 3 } || b.Max is not { Length: >= 3 }) continue;
-            var a = W(b.Min[0], b.Min[2]);
-            var c = W(b.Max[0], b.Max[2]);
+            var a = W(b.Min[0], b.Min[2]); var c = W(b.Max[0], b.Max[2]);
             canvas.FillColor = Mat(b.Material);
             canvas.FillRectangle(Math.Min(a.X, c.X), Math.Min(a.Y, c.Y),
                 Math.Max(2, Math.Abs(c.X - a.X)), Math.Max(2, Math.Abs(c.Y - a.Y)));
@@ -213,25 +232,23 @@ public partial class MainPage : ContentPage
         {
             if (p.Position is not { Length: >= 3 }) continue;
             var s = W(p.Position[0], p.Position[2]);
-            canvas.FillColor = Colors.White;
-            canvas.FillCircle(s.X, s.Y, 3);
+            canvas.FillColor = Colors.White; canvas.FillCircle(s.X, s.Y, 3);
         }
-        canvas.FillColor = Colors.Yellow;
-        canvas.FillCircle(cx, cy, 7);
-        canvas.FontColor = Colors.White;
-        canvas.FontSize = 12;
+        canvas.FillColor = Colors.Yellow; canvas.FillCircle(cx, cy, 7);
+        canvas.FontColor = Colors.White; canvas.FontSize = 12;
         canvas.DrawString($"{_camX:0}, {_camZ:0}  zoom {_mpp:0.00}", 12, dirty.Height - 28, HorizontalAlignment.Left);
     }
 
     void PaintWalk(ICanvas canvas, RectF dirty)
     {
+        float horizon = dirty.Height * (0.45f + _pitch / 200f);
+        horizon = Math.Clamp(horizon, dirty.Height * 0.25f, dirty.Height * 0.65f);
         canvas.FillColor = Color.FromRgb(135, 180, 220);
-        canvas.FillRectangle(0, 0, dirty.Width, dirty.Height * 0.45f);
+        canvas.FillRectangle(0, 0, dirty.Width, horizon);
         canvas.FillColor = Color.FromRgb(45, 90, 50);
-        canvas.FillRectangle(0, dirty.Height * 0.45f, dirty.Width, dirty.Height * 0.55f);
+        canvas.FillRectangle(0, horizon, dirty.Width, dirty.Height - horizon);
 
         float cx = dirty.Width * 0.5f;
-        float horizon = dirty.Height * 0.45f;
         float yawR = _yaw * (float)(Math.PI / 180.0);
         float cos = MathF.Cos(yawR), sin = MathF.Sin(yawR);
         var draws = new List<(float depth, Action draw)>();
@@ -245,14 +262,12 @@ public partial class MainPage : ContentPage
                 (x0,y1,z0),(x1,y1,z0),(x1,y1,z1),(x0,y1,z1)})
             {
                 float lx = x - _camX, lz = z - _camZ;
-                float depth = lx * sin + lz * cos;
-                float right = lx * cos - lz * sin;
-                corners[i++] = (right, y - _camY, depth);
+                corners[i++] = (lx * cos - lz * sin, y - _camY, lx * sin + lz * cos);
             }
             float minD = float.MaxValue;
             for (int k = 0; k < 8; k++)
                 if (corners[k].z > 0.5f) minD = Math.Min(minD, corners[k].z);
-            if (minD > 120 || minD == float.MaxValue) return;
+            if (minD > 130 || minD == float.MaxValue) return;
 
             PointF Proj((float x, float y, float z) c)
             {
@@ -267,17 +282,12 @@ public partial class MainPage : ContentPage
                 {
                     int n = (e + 1) % 4;
                     if (corners[e].z < 0.3f && corners[n].z < 0.3f) continue;
-                    var a = Proj(corners[e]);
-                    var b = Proj(corners[n]);
-                    var cpt = Proj(corners[n + 4]);
-                    var dpt = Proj(corners[e + 4]);
+                    var a = Proj(corners[e]); var b = Proj(corners[n]);
+                    var cpt = Proj(corners[n + 4]); var dpt = Proj(corners[e + 4]);
                     var path = new PathF();
                     path.MoveTo(a); path.LineTo(b); path.LineTo(cpt); path.LineTo(dpt); path.Close();
-                    canvas.FillColor = color;
-                    canvas.FillPath(path);
-                    canvas.StrokeColor = Color.FromRgba(0, 0, 0, 80);
-                    canvas.StrokeSize = 1;
-                    canvas.DrawPath(path);
+                    canvas.FillColor = color; canvas.FillPath(path);
+                    canvas.StrokeColor = Color.FromRgba(0, 0, 0, 80); canvas.StrokeSize = 1; canvas.DrawPath(path);
                 }
             }));
         }
@@ -295,17 +305,13 @@ public partial class MainPage : ContentPage
                 ProjectBox(b.Min[0], b.Min[1], b.Min[2], b.Max[0], b.Max[1], b.Max[2], Mat(b.Material));
             }
         }
+        foreach (var item in draws.OrderByDescending(d => d.depth)) item.draw();
 
-        foreach (var item in draws.OrderByDescending(d => d.depth))
-            item.draw();
-
-        canvas.StrokeColor = Colors.White;
-        canvas.StrokeSize = 1;
+        canvas.StrokeColor = Colors.White; canvas.StrokeSize = 1;
         canvas.DrawLine(cx - 8, dirty.Height * 0.5f, cx + 8, dirty.Height * 0.5f);
         canvas.DrawLine(cx, dirty.Height * 0.5f - 8, cx, dirty.Height * 0.5f + 8);
-        canvas.FontColor = Colors.White;
-        canvas.FontSize = 12;
-        canvas.DrawString($"walk  {_camX:0},{_camZ:0}  yaw {_yaw:0}\u00b0", 12, dirty.Height - 28, HorizontalAlignment.Left);
+        canvas.FontColor = Colors.White; canvas.FontSize = 12;
+        canvas.DrawString($"walk  {_camX:0},{_camZ:0}  yaw {_yaw:0} pitch {_pitch:0}", 12, dirty.Height - 28, HorizontalAlignment.Left);
     }
 
     static Color Mat(string? m) => m switch
@@ -336,31 +342,18 @@ public sealed class PackData
     public List<Poi> Pois { get; set; } = new();
     public float[]? Spawn { get; set; }
 
-    public sealed class Solid
-    {
-        public float[]? Min { get; set; }
-        public float[]? Max { get; set; }
-        public string? Material { get; set; }
-    }
-
-    public sealed class Poi
-    {
-        public string? Name { get; set; }
-        public float[]? Position { get; set; }
-        public string? Type { get; set; }
-    }
+    public sealed class Solid { public float[]? Min { get; set; } public float[]? Max { get; set; } public string? Material { get; set; } }
+    public sealed class Poi { public string? Name { get; set; } public float[]? Position { get; set; } public string? Type { get; set; } }
 
     public static async Task<PackData> LoadAllBundledAsync()
     {
-        var names = new[] { "CityPacks/tremont-il.json" };
-        PackData? merged = null;
-        int loaded = 0;
+        var names = new[] { "CityPacks/tremont-il.json", "CityPacks/demo-suburb.json" };
+        PackData? merged = null; int loaded = 0;
         foreach (var name in names)
         {
             try
             {
-                var one = await LoadOneAsync(name);
-                loaded++;
+                var one = await LoadOneAsync(name); loaded++;
                 if (merged == null) merged = one;
                 else
                 {
@@ -373,8 +366,7 @@ public sealed class PackData
             }
             catch { }
         }
-        if (merged == null)
-            throw new FileNotFoundException("No city packs in app package");
+        if (merged == null) throw new FileNotFoundException("No city packs in app package");
         merged.PackCount = loaded;
         return merged;
     }
@@ -389,17 +381,14 @@ public sealed class PackData
         var pack = new PackData { Name = root.GetProperty("name").GetString() ?? "City" };
         if (root.TryGetProperty("spawn", out var sp) && sp.TryGetProperty("position", out var pos))
             pack.Spawn = pos.EnumerateArray().Select(x => x.GetSingle()).ToArray();
-
         void ReadSolids(string prop, List<Solid> list)
         {
             if (!root.TryGetProperty(prop, out var arr)) return;
             foreach (var el in arr.EnumerateArray())
             {
                 var s = new Solid { Material = el.TryGetProperty("material", out var m) ? m.GetString() : "commercial" };
-                if (el.TryGetProperty("min", out var mn))
-                    s.Min = mn.EnumerateArray().Select(x => x.GetSingle()).ToArray();
-                if (el.TryGetProperty("max", out var mx))
-                    s.Max = mx.EnumerateArray().Select(x => x.GetSingle()).ToArray();
+                if (el.TryGetProperty("min", out var mn)) s.Min = mn.EnumerateArray().Select(x => x.GetSingle()).ToArray();
+                if (el.TryGetProperty("max", out var mx)) s.Max = mx.EnumerateArray().Select(x => x.GetSingle()).ToArray();
                 list.Add(s);
             }
         }
@@ -409,8 +398,7 @@ public sealed class PackData
         {
             foreach (var el in pois.EnumerateArray())
             {
-                var p = new Poi
-                {
+                var p = new Poi {
                     Name = el.TryGetProperty("name", out var n) ? n.GetString() : null,
                     Type = el.TryGetProperty("type", out var t) ? t.GetString() : null
                 };
