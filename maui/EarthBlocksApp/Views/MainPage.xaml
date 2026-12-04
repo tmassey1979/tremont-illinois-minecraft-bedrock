@@ -17,11 +17,13 @@
                 <Button Text="-" Clicked="OnZoomOut" Padding="14,4" />
                 <Button Text="+" Clicked="OnZoomIn" Padding="14,4" />
                 <BoxView WidthRequest="1" Color="#555" />
+                <Button Text="Home" Clicked="OnHome" Padding="10,4" />
                 <Button Text="Library" Clicked="OnJumpLibrary" Padding="10,4" />
                 <Button Text="Fire" Clicked="OnJumpFire" Padding="10,4" />
                 <Button Text="HS" Clicked="OnJumpHs" Padding="10,4" />
                 <Button Text="Suburb" Clicked="OnJumpSuburb" Padding="10,4" />
                 <Button Text="POIs" Clicked="OnShowPois" Padding="10,4" />
+                <Button Text="About" Clicked="OnAbout" Padding="10,4" />
             </HorizontalStackLayout>
         </ScrollView>
 
