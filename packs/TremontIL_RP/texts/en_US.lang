@@ -1,0 +1,10 @@
+pack.name=Tremont Illinois Textures
+pack.description=Custom materials for accurate Tremont reconstruction
+tile.tremont:school_brick.name=School Brick
+tile.tremont:church_stone.name=Church Stone
+tile.tremont:frame_siding.name=Frame Siding
+tile.tremont:storefront_brick.name=Storefront Brick
+tile.tremont:asphalt.name=Asphalt
+tile.tremont:sidewalk.name=Sidewalk
+tile.tremont:shingle_roof.name=Shingle Roof
+tile.tremont:metal_roof.name=Metal Roof

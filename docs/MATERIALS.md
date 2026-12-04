@@ -1,14 +1,27 @@
-# Building Material Rules
+# Building Material Rules (updated for custom textures)
 
-Applied during generation from footprint + nearest POI name hint:
+## Preferred custom blocks (when TremontIL_RP is active)
 
-- **School** (name contains school / high / elementary / junior) → brick walls, stone accents, dark oak roof
-- **Church / worship** → stone_bricks + cobble accents
-- **Civic** (fire, library, post, police) → red_terracotta
-- **Gas / oil / station** → yellow_concrete
-- **Commercial** (grill, cafe, market, gallery, dental, restaurant, coffee) → smooth_stone + glass panes
-- **Default residential** → white_terracotta / light_gray_terracotta, 1–2 stories by area
+| Type | Block ID | Notes |
+|------|----------|-------|
+| School / large civic brick | `tremont:school_brick` | Red-brown schoolhouse brick |
+| Church / older masonry | `tremont:church_stone` | Gray limestone / stone |
+| Residential frame | `tremont:frame_siding` | Off-white clapboard look |
+| Downtown commercial | `tremont:storefront_brick` | Darker storefront brick |
+| Road surface | `tremont:asphalt` | Blacktop |
+| Sidewalk | `tremont:sidewalk` | Light concrete |
+| Residential roof | `tremont:shingle_roof` | Dark asphalt shingle |
+| Commercial / flat roof | `tremont:metal_roof` | Gray metal |
 
-Windows: glass_pane every ~4 blocks on long faces when footprint allows.
-Doors: dark_oak_door on the south-facing side of larger buildings.
-Commercial/civic get a colored banner above the door area.
+## Fallback (vanilla only)
+
+If the resource pack is not loaded, generator can fall back to:
+
+- School → `brick`
+- Church → `stone_bricks`
+- Residential → `white_terracotta` / `light_gray_terracotta`
+- Commercial → `smooth_stone` + glass
+- Gas → `yellow_concrete`
+- Roads → `gray_concrete` / `black_concrete`
+
+See `docs/TEXTURE_ACCURACY_PLAN.md` for full design and file layout.
