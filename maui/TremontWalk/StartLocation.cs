@@ -1,68 +1,48 @@
-namespace TremontWalk.Data;
+using TremontWalk.Data;
 
-public enum StartMode { Poi, Pack, LatLon, Xyz }
+namespace TremontWalk.World;
+
+public readonly record struct WorldPose(float X, float Y, float Z, float YawDegrees = 0);
 
 /// <summary>
-/// User/config start location. Resolved against loaded city packs.
+/// Where the player begins after all city packs have been loaded.
 /// </summary>
-public sealed class StartLocationConfig
+public static class StartLocation
 {
-    public StartMode Mode { get; set; } = StartMode.Poi;
-    public string? Poi { get; set; } = "Tremont District Public Library";
-    public string? PackId { get; set; } = "tremont-il";
-    public double? Lat { get; set; }
-    public double? Lon { get; set; }
-    public float? X { get; set; }
-    public float? Y { get; set; }
-    public float? Z { get; set; }
-}
-
-public readonly record struct ResolvedStart(float X, float Y, float Z, string Label);
-
-public static class StartLocationResolver
-{
-    public static ResolvedStart Resolve(StartLocationConfig cfg, CityRegistry registry)
+    public static WorldPose FromPackSpawn(CityRegistry reg, string packId)
     {
-        switch (cfg.Mode)
-        {
-            case StartMode.Xyz when cfg.X is float x && cfg.Z is float z:
-                return new ResolvedStart(x, cfg.Y ?? 2f, z, "Custom XYZ");
+        var pack = reg.GetById(packId)
+            ?? throw new InvalidOperationException($"Unknown pack '{packId}'");
+        var s = pack.Spawn;
+        return new WorldPose(s.X, s.Y, s.Z);
+    }
 
-            case StartMode.Poi when !string.IsNullOrWhiteSpace(cfg.Poi):
-            {
-                var hit = registry.FindPoi(cfg.Poi);
-                if (hit is { } h)
-                    return new ResolvedStart(h.poi.X, 2f, h.poi.Z, h.poi.Name);
-                break;
-            }
+    public static WorldPose FromPoi(CityRegistry reg, string poiName)
+    {
+        var poi = reg.FindPoi(poiName)
+            ?? throw new InvalidOperationException($"POI not found: '{poiName}'");
+        return new WorldPose(poi.X, 2f, poi.Z);
+    }
 
-            case StartMode.Pack when !string.IsNullOrWhiteSpace(cfg.PackId):
-            {
-                var pack = registry.Get(cfg.PackId);
-                if (pack != null)
-                    return new ResolvedStart(pack.Spawn.X, pack.Spawn.Y, pack.Spawn.Z, pack.Name);
-                break;
-            }
+    public static WorldPose FromCoords(float x, float y, float z) => new(x, y, z);
 
-            case StartMode.LatLon when cfg.Lat is double lat && cfg.Lon is double lon:
-            {
-                var pack = registry.All.FirstOrDefault();
-                if (pack != null)
-                {
-                    const double mPerDegLat = 111_320.0;
-                    double mPerDegLon = 111_320.0 * Math.Cos(pack.Origin.Lat * Math.PI / 180.0);
-                    float wx = (float)((lon - pack.Origin.Lon) * mPerDegLon);
-                    float wz = (float)((lat - pack.Origin.Lat) * mPerDegLat);
-                    return new ResolvedStart(wx, 2f, wz, $"LatLon {lat:F4},{lon:F4}");
-                }
-                break;
-            }
-        }
+    public static WorldPose FromLatLon(CityRegistry reg, double lat, double lon, float y = 2f)
+    {
+        var pack = reg.Packs.FirstOrDefault()
+            ?? throw new InvalidOperationException("No city packs loaded");
+        const double metersPerDegLat = 111_320.0;
+        double metersPerDegLon = 111_320.0 * Math.Cos(pack.Origin.Lat * Math.PI / 180.0);
+        float x = (float)((lon - pack.Origin.Lon) * metersPerDegLon);
+        float z = (float)((lat - pack.Origin.Lat) * metersPerDegLat);
+        return new WorldPose(x, y, z);
+    }
 
-        var first = registry.All.FirstOrDefault();
-        if (first != null)
-            return new ResolvedStart(first.Spawn.X, first.Spawn.Y, first.Spawn.Z, first.Name + " (default)");
-
-        return new ResolvedStart(0, 2, 0, "Origin");
+    public static WorldPose Default(CityRegistry reg)
+    {
+        if (reg.GetById("tremont-il") is { } t)
+            return FromPackSpawn(reg, t.Id);
+        if (reg.Packs.Count > 0)
+            return FromPackSpawn(reg, reg.Packs[0].Id);
+        return new WorldPose(0, 2, 0);
     }
 }

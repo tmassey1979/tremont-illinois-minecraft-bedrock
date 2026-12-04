@@ -1,8 +1,5 @@
 namespace TremontWalk.World;
 
-/// <summary>
-/// Loads/unloads fixed-size chunks around the camera (Minecraft-style streaming).
-/// </summary>
 public sealed class ChunkManager
 {
     public int ChunkSize { get; }
@@ -30,15 +27,11 @@ public sealed class ChunkManager
             needed.Add(new ChunkCoord(pcx + dx, pcz + dz));
 
         foreach (var key in _loaded.Keys.ToList())
-        {
             if (!needed.Contains(key))
                 _loaded.Remove(key);
-        }
 
         foreach (var key in needed)
-        {
             if (!_loaded.ContainsKey(key))
                 _loaded[key] = _buildChunk(key);
-        }
     }
 }
