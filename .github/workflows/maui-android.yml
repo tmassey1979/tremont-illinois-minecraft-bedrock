@@ -40,10 +40,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup .NET 9
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Setup JDK 17
         uses: actions/setup-java@v4
@@ -54,7 +54,7 @@ jobs:
       - name: Install MAUI Android workload
         run: |
           dotnet workload install maui-android
-          dotnet workload list
+          dotnet --info
 
       - name: Restore
         working-directory: maui/EarthBlocksApp
@@ -64,15 +64,20 @@ jobs:
         working-directory: maui/EarthBlocksApp
         run: |
           dotnet publish `
-            -f net9.0-android `
+            -f net10.0-android `
             -c Release `
             -p:AndroidPackageFormat=apk `
             -p:EmbedAssembliesIntoApk=true `
             -o "${{ github.workspace }}/artifacts"
 
       - name: List artifacts
+        if: always()
         run: |
-          Get-ChildItem -Recurse "${{ github.workspace }}/artifacts" | Select-Object FullName, Length
+          if (Test-Path "${{ github.workspace }}/artifacts") {
+            Get-ChildItem -Recurse "${{ github.workspace }}/artifacts" | Select-Object FullName, Length
+          } else {
+            Write-Host "No artifacts folder"
+          }
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
