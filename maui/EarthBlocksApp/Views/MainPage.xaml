@@ -12,8 +12,10 @@
 
         <ScrollView Grid.Row="1" Orientation="Horizontal" BackgroundColor="#2a2a2a" HeightRequest="48">
             <HorizontalStackLayout Padding="8,6" Spacing="8">
-                <Button x:Name="BtnMap" Text="Map" Clicked="OnModeMap" Padding="12,4" />
-                <Button x:Name="BtnWalk" Text="Walk" Clicked="OnModeWalk" Padding="12,4" />
+                <Button Text="Map" Clicked="OnModeMap" Padding="12,4" />
+                <Button Text="Walk" Clicked="OnModeWalk" Padding="12,4" />
+                <Button Text="-" Clicked="OnZoomOut" Padding="14,4" />
+                <Button Text="+" Clicked="OnZoomIn" Padding="14,4" />
                 <BoxView WidthRequest="1" Color="#555" />
                 <Button Text="Library" Clicked="OnJumpLibrary" Padding="10,4" />
                 <Button Text="Fire" Clicked="OnJumpFire" Padding="10,4" />
@@ -27,13 +29,8 @@
                           StartInteraction="OnStartInteraction"
                           DragInteraction="OnDragInteraction"
                           EndInteraction="OnEndInteraction" />
-            <Label x:Name="HintLabel"
-                   Text="Drag to pan"
-                   TextColor="#66ffffff"
-                   FontSize="12"
-                   HorizontalOptions="Center"
-                   VerticalOptions="End"
-                   Margin="0,0,0,20" />
+            <Label x:Name="HintLabel" Text="Drag to pan" TextColor="#66ffffff" FontSize="12"
+                   HorizontalOptions="Center" VerticalOptions="End" Margin="0,0,0,20" />
         </Grid>
     </Grid>
 </ContentPage>
