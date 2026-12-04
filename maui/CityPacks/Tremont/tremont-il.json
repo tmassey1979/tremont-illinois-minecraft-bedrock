@@ -1,0 +1,44 @@
+{
+  "id": "tremont-il",
+  "name": "Tremont, Illinois",
+  "origin": { "lat": 40.512, "lon": -89.510 },
+  "chunkSize": 64,
+  "materials": {
+    "school": "#8B4513",
+    "church": "#708090",
+    "library": "#5F9EA0",
+    "civic": "#CD853F",
+    "fire": "#B22222",
+    "commercial": "#D2691E",
+    "road": "#2F2F2F",
+    "ground": "#3D5C3A"
+  },
+  "buildings": [
+    { "id": "high_school", "minX": 1161, "minZ": 1679, "maxX": 1220, "maxZ": 1718, "height": 8, "type": "school" },
+    { "id": "elementary", "minX": 1733, "minZ": 1498, "maxX": 1777, "maxZ": 1527, "height": 6, "type": "school" },
+    { "id": "methodist", "minX": 1480, "minZ": 1657, "maxX": 1503, "maxZ": 1674, "height": 10, "type": "church" },
+    { "id": "baptist", "minX": 1663, "minZ": 1583, "maxX": 1684, "maxZ": 1598, "height": 9, "type": "church" },
+    { "id": "library", "minX": 1552, "minZ": 1503, "maxX": 1579, "maxZ": 1522, "height": 6, "type": "library" },
+    { "id": "post_office", "minX": 1618, "minZ": 1594, "maxX": 1635, "maxZ": 1607, "height": 5, "type": "civic" },
+    { "id": "fire_dept", "minX": 1611, "minZ": 1406, "maxX": 1640, "maxZ": 1427, "height": 6, "type": "fire" },
+    { "id": "perdues", "minX": 1571, "minZ": 1548, "maxX": 1586, "maxZ": 1559, "height": 4, "type": "commercial" }
+  ],
+  "roads": [
+    { "x0": 1400, "z0": 1510, "x1": 1800, "z1": 1516, "type": "road" },
+    { "x0": 1563, "z0": 1400, "x1": 1569, "z1": 1700, "type": "road" },
+    { "x0": 1100, "z0": 1695, "x1": 1300, "z1": 1702, "type": "road" },
+    { "x0": 1600, "z0": 1410, "x1": 1650, "z1": 1416, "type": "road" },
+    { "x0": 1623, "z0": 1410, "x1": 1629, "z1": 1520, "type": "road" }
+  ],
+  "pois": [
+    { "name": "Tremont High School", "x": 1191, "z": 1699, "type": "school" },
+    { "name": "Tremont Elementary School", "x": 1755, "z": 1513, "type": "school" },
+    { "name": "Tremont United Methodist Church", "x": 1492, "z": 1666, "type": "church" },
+    { "name": "Tremont Baptist Church", "x": 1674, "z": 1591, "type": "church" },
+    { "name": "Tremont District Public Library", "x": 1566, "z": 1513, "type": "library" },
+    { "name": "Tremont Post Office", "x": 1627, "z": 1601, "type": "civic" },
+    { "name": "Tremont Fire Department", "x": 1626, "z": 1417, "type": "fire" },
+    { "name": "Perdue's Grill", "x": 1579, "z": 1554, "type": "commercial" }
+  ],
+  "spawn": { "x": 1566, "y": 2, "z": 1513 }
+}
