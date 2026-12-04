@@ -67,6 +67,25 @@ public partial class MainPage : ContentPage
     void OnJumpHs(object? s, EventArgs e) => JumpToPoi("High School");
     void OnJumpSuburb(object? s, EventArgs e) => JumpToPoi("Demo Shop");
 
+    void OnHome(object? s, EventArgs e)
+    {
+        GoToSpawn();
+        _yaw = 0; _pitch = 0;
+        StatusLabel.Text = _pack != null
+            ? $"{_pack.Name}  ·  home / spawn"
+            : "Home";
+        MapView.Invalidate();
+    }
+
+    async void OnAbout(object? s, EventArgs e)
+    {
+        var p = _pack;
+        var body = p == null
+            ? "EarthBlocks 0.1.4\nNo pack loaded."
+            : $"EarthBlocks 0.1.4\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads · {p.Pois.Count} POIs\n{p.PackCount} pack(s)\n\nMap / Walk · city JSON packs\ncom.tremont.earthblocks";
+        await DisplayAlert("About EarthBlocks", body, "OK");
+    }
+
     async void OnShowPois(object? s, EventArgs e)
     {
         if (_pack == null || _pack.Pois.Count == 0) return;
