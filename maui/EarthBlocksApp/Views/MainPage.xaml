@@ -19,7 +19,8 @@
                 <BoxView WidthRequest="1" Color="#555" />
                 <Button Text="Library" Clicked="OnJumpLibrary" Padding="10,4" />
                 <Button Text="Fire" Clicked="OnJumpFire" Padding="10,4" />
-                <Button Text="High School" Clicked="OnJumpHs" Padding="10,4" />
+                <Button Text="HS" Clicked="OnJumpHs" Padding="10,4" />
+                <Button Text="Suburb" Clicked="OnJumpSuburb" Padding="10,4" />
                 <Button Text="POIs" Clicked="OnShowPois" Padding="10,4" />
             </HorizontalStackLayout>
         </ScrollView>
