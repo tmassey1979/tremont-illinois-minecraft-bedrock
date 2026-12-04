@@ -1,32 +1,25 @@
-# EarthBlocksApp (MAUI Android)
+# EarthBlocksApp
 
-Blocky city walker — Tremont IL + demo packs.
+MAUI Android walker for real city packs (Tremont, IL first).
 
-## GitHub Actions
+## Status
 
-Workflow: `.github/workflows/maui-android.yml`
+- **APK builds on GitHub Actions** (net10.0-android, arm64 Release)
+- City packs: `maui/CityPacks/*.json` (engine-agnostic, Unity-ready later)
+- Map + Walk modes, POI jump, collision, minimap
 
-1. **Validate city packs** (Ubuntu) — JSON must parse
-2. **Build Android APK** (Windows + JDK 17 + MAUI workload)
-3. Uploads `earthblocks-android` artifact (APK)
+## Install
 
-**Run manually:** GitHub → Actions → **MAUI Android** → **Run workflow**
+See [../INSTALL.md](../INSTALL.md).
 
-After green build: Artifacts → download APK → install on phone (allow unknown sources).
-
-## Local build
+## Local publish
 
 ```bash
 cd maui/EarthBlocksApp
 dotnet workload install maui-android
-dotnet publish -f net9.0-android -c Release -p:AndroidPackageFormat=apk -o ./out
+dotnet publish -f net10.0-android -c Release -p:RuntimeIdentifier=android-arm64 -p:AndroidPackageFormat=apk -o ./out
 ```
 
-## Controls
+## Version
 
-| Mode | Gestures |
-|------|----------|
-| Map | Drag pan, +/- zoom, POI buttons |
-| Walk | Left = move, right = look (yaw+pitch), collision, minimap |
-
-City data: `maui/CityPacks/*.json` (shared with future Unity).
+0.1.4 (ApplicationVersion 5)
