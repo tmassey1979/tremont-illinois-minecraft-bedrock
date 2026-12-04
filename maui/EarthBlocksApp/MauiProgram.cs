@@ -8,11 +8,8 @@ public static class MauiProgram
     {
         var builder = MauiApp.CreateBuilder();
         builder
-            .UseMauiApp<App>()
-            .ConfigureFonts(fonts =>
-            {
-                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-            });
+            .UseMauiApp<App>();
+        // System fonts only — no bundled .ttf required for CI/device builds
 
 #if DEBUG
         builder.Logging.AddDebug();

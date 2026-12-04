@@ -1,34 +1,32 @@
 # EarthBlocksApp (MAUI Android)
 
-Runnable shell for the blocky city map.
+Blocky city walker — Tremont IL + demo packs.
 
-## What it does
+## GitHub Actions
 
-1. Loads `CityPacks/tremont-il.json` from app package assets
-2. Draws roads + buildings top-down on a `GraphicsView`
-3. Drag to pan; yellow dot is camera/spawn (library area)
+Workflow: `.github/workflows/maui-android.yml`
 
-## Open on a PC with .NET 9 + MAUI
+1. **Validate city packs** (Ubuntu) — JSON must parse
+2. **Build Android APK** (Windows + JDK 17 + MAUI workload)
+3. Uploads `earthblocks-android` artifact (APK)
+
+**Run manually:** GitHub → Actions → **MAUI Android** → **Run workflow**
+
+After green build: Artifacts → download APK → install on phone (allow unknown sources).
+
+## Local build
 
 ```bash
 cd maui/EarthBlocksApp
 dotnet workload install maui-android
-dotnet build -f net9.0-android
-dotnet build -t:Run -f net9.0-android
+dotnet publish -f net9.0-android -c Release -p:AndroidPackageFormat=apk -o ./out
 ```
 
-Or open the folder in Visual Studio 2022 / VS Code with C# Dev Kit and deploy to an emulator or device.
+## Controls
 
-## GitHub Actions
+| Mode | Gestures |
+|------|----------|
+| Map | Drag pan, +/- zoom, POI buttons |
+| Walk | Left = move, right = look (yaw+pitch), collision, minimap |
 
-Workflow `.github/workflows/maui-android.yml` publishes on push under `maui/` (Windows runner + MAUI workload).
-
-## Project layout
-
-| Path | Role |
-|------|------|
-| `Views/MainPage.*` | Map UI + pan |
-| `../CityPacks/*.json` | Bundled via `MauiAsset` |
-| `../TremontWalk/**/*.cs` | Shared engine (linked compile) |
-
-Map density can grow later without changing this UI — just update the JSON packs.
+City data: `maui/CityPacks/*.json` (shared with future Unity).
