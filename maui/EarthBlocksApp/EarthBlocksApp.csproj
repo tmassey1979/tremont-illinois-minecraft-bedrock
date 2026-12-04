@@ -16,6 +16,8 @@
 
   <ItemGroup>
     <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Shared city packs (engine-agnostic JSON) -->
+    <MauiAsset Include="..\CityPacks\**\*.json" LogicalName="CityPacks/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
