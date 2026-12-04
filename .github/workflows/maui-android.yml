@@ -1,0 +1,37 @@
+name: MAUI Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'maui/**'
+      - '.github/workflows/maui-android.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Install MAUI workload
+        run: dotnet workload install maui-android
+
+      - name: Publish if app project exists
+        run: |
+          if (Test-Path maui/EarthBlocksApp/*.csproj) {
+            dotnet publish maui/EarthBlocksApp -f net9.0-android -c Release -o artifacts
+          } else {
+            echo "No EarthBlocksApp.csproj yet — library under maui/TremontWalk is ready to link."
+          }
+
+      - name: Upload APK if present
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build
+          path: artifacts/**
+          if-no-files-found: ignore

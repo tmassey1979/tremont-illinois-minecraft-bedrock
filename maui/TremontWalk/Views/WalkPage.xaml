@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="TremontWalk.Views.WalkPage"
+             Title="EarthBlocks"
+             BackgroundColor="#1a1a1a">
+    <Grid>
+        <GraphicsView x:Name="MapView"
+                      StartInteraction="OnStartInteraction"
+                      DragInteraction="OnDragInteraction"
+                      EndInteraction="OnEndInteraction" />
+        <VerticalStackLayout Padding="12" VerticalOptions="Start" HorizontalOptions="Fill">
+            <Label x:Name="StatusLabel" TextColor="White" FontSize="14" Text="Loading…" />
+        </VerticalStackLayout>
+        <Label Text="Drag to pan · auto-loaded city packs"
+               TextColor="#88ffffff" FontSize="12"
+               HorizontalOptions="Center" VerticalOptions="End" Margin="0,0,0,24" />
+    </Grid>
+</ContentPage>
