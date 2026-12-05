@@ -81,8 +81,8 @@ public partial class MainPage : ContentPage
     {
         var p = _pack;
         var body = p == null
-            ? "EarthBlocks 0.3.1\nNo pack loaded."
-            : $"EarthBlocks 0.3.1\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads · {p.Pois.Count} POIs\n{p.PackCount} pack(s)\n\nMap / Walk · city JSON packs\ncom.tremont.earthblocks";
+            ? "EarthBlocks 0.3.2\nNo pack loaded."
+            : $"EarthBlocks 0.3.2\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads · {p.Pois.Count} POIs\n{p.PackCount} pack(s)\n\nMap / Walk · city JSON packs\ncom.tremont.earthblocks";
         await DisplayAlert("About EarthBlocks", body, "OK");
     }
 
@@ -426,42 +426,57 @@ public sealed class PackData
                 pack.Pois.Add(p);
             }
         }
-        async Task LoadPartsAsync(string listProp, List<Solid> target)
+
+        var buildingPartNames = new List<string>();
+        var roadPartNames = new List<string>();
+        if (root.TryGetProperty("buildingParts", out var bpArr) && bpArr.ValueKind == JsonValueKind.Array)
+            foreach (var el in bpArr.EnumerateArray())
+                if (el.GetString() is { Length: > 0 } n) buildingPartNames.Add(n);
+        if (root.TryGetProperty("roadParts", out var rpArr) && rpArr.ValueKind == JsonValueKind.Array)
+            foreach (var el in rpArr.EnumerateArray())
+                if (el.GetString() is { Length: > 0 } n) roadPartNames.Add(n);
+
+        async Task LoadPartsAsync(List<string> names, List<Solid> target)
         {
-            if (!root.TryGetProperty(listProp, out var arr) || arr.ValueKind != JsonValueKind.Array)
-                return;
-            foreach (var partRef in arr.EnumerateArray())
+            foreach (var partName in names)
             {
-                var partName = partRef.GetString();
-                if (string.IsNullOrEmpty(partName)) continue;
-                var logical = partName.StartsWith("CityPacks/", StringComparison.Ordinal)
-                    ? partName
-                    : "CityPacks/" + partName.Split('/').Last();
-                try
+                var file = partName.Split('/').Last();
+                var candidates = new[]
                 {
-                    await using var ps = await FileSystem.OpenAppPackageFileAsync(logical);
-                    using var pr = new StreamReader(ps);
-                    var pjson = await pr.ReadToEndAsync();
-                    using var pdoc = JsonDocument.Parse(pjson);
-                    if (pdoc.RootElement.ValueKind != JsonValueKind.Array) continue;
-                    foreach (var el in pdoc.RootElement.EnumerateArray())
+                    partName,
+                    "CityPacks/" + file,
+                    file,
+                    "Resources/Raw/CityPacks/" + file,
+                };
+                foreach (var logical in candidates)
+                {
+                    try
                     {
-                        var s = new Solid
+                        await using var ps = await FileSystem.OpenAppPackageFileAsync(logical);
+                        using var pr = new StreamReader(ps);
+                        var pjson = await pr.ReadToEndAsync();
+                        using var pdoc = JsonDocument.Parse(pjson);
+                        if (pdoc.RootElement.ValueKind != JsonValueKind.Array) continue;
+                        foreach (var el in pdoc.RootElement.EnumerateArray())
                         {
-                            Material = el.TryGetProperty("material", out var m) ? m.GetString() : "residential"
-                        };
-                        if (el.TryGetProperty("min", out var mn))
-                            s.Min = mn.EnumerateArray().Select(x => x.GetSingle()).ToArray();
-                        if (el.TryGetProperty("max", out var mx))
-                            s.Max = mx.EnumerateArray().Select(x => x.GetSingle()).ToArray();
-                        target.Add(s);
+                            var s = new Solid
+                            {
+                                Material = el.TryGetProperty("material", out var m) ? m.GetString() : "residential"
+                            };
+                            if (el.TryGetProperty("min", out var mn))
+                                s.Min = mn.EnumerateArray().Select(x => x.GetSingle()).ToArray();
+                            if (el.TryGetProperty("max", out var mx))
+                                s.Max = mx.EnumerateArray().Select(x => x.GetSingle()).ToArray();
+                            target.Add(s);
+                        }
+                        break;
                     }
+                    catch { }
                 }
-                catch { }
             }
         }
-        await LoadPartsAsync("buildingParts", pack.Buildings);
-        await LoadPartsAsync("roadParts", pack.Roads);
+        await LoadPartsAsync(buildingPartNames, pack.Buildings);
+        await LoadPartsAsync(roadPartNames, pack.Roads);
         return pack;
     }
 
