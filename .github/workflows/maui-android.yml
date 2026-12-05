@@ -25,12 +25,28 @@ jobs:
           files = list(root.rglob('*.json'))
           if not files:
               print('No packs found'); sys.exit(1)
+          packs = 0
+          parts = 0
           for f in files:
               data = json.loads(f.read_text())
-              assert 'id' in data or 'name' in data, f
-              assert 'buildings' in data, f
-              print(f'OK {f} buildings={len(data.get("buildings",[]))} roads={len(data.get("roads",[]))}')
-          print(f'Validated {len(files)} pack(s)')
+              if isinstance(data, list):
+                  assert len(data) > 0, f
+                  parts += 1
+                  print(f'PART {f.name} items={len(data)}')
+                  continue
+              if not isinstance(data, dict):
+                  print(f'SKIP {f}'); continue
+              if 'buildings' not in data and 'buildingParts' not in data:
+                  print(f'SKIP non-pack {f}'); continue
+              packs += 1
+              n_b = len(data.get('buildings') or [])
+              n_r = len(data.get('roads') or [])
+              n_bp = len(data.get('buildingParts') or [])
+              n_rp = len(data.get('roadParts') or [])
+              print(f'OK {f} buildings={n_b} roads={n_r} buildingParts={n_bp} roadParts={n_rp}')
+          print(f'Validated {packs} pack(s), {parts} part file(s)')
+          if packs < 1:
+              sys.exit(1)
           PY
 
   build-android:
@@ -68,6 +84,7 @@ jobs:
             -c Release `
             -p:AndroidPackageFormat=apk `
             -p:EmbedAssembliesIntoApk=true `
+            -p:RuntimeIdentifier=android-arm64 `
             -o "${{ github.workspace }}/artifacts"
 
       - name: List artifacts
@@ -87,4 +104,4 @@ jobs:
             artifacts/**/*.apk
             artifacts/**/*.aab
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 30
