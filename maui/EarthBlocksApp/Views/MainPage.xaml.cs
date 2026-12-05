@@ -26,7 +26,7 @@ public partial class MainPage : ContentPage
             _pack = await PackData.LoadAllBundledAsync();
             GoToSpawn();
             StatusLabel.Text =
-                $"{_pack.Name}  ·  {_pack.Buildings.Count} bld  ·  {_pack.Pois.Count} POIs  ·  {_pack.PackCount} packs";
+                $"{_pack.Name}  ·  {_pack.Buildings.Count} bld  ·  {_pack.Roads.Count} roads  ·  {_pack.Pois.Count} POIs";
             TitleLabel.Text = "EarthBlocks";
         }
         catch (Exception ex)
@@ -81,8 +81,8 @@ public partial class MainPage : ContentPage
     {
         var p = _pack;
         var body = p == null
-            ? "EarthBlocks 0.2.0\nNo pack loaded."
-            : $"EarthBlocks 0.2.0\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads · {p.Pois.Count} POIs\n{p.PackCount} pack(s)\n\nMap / Walk · city JSON packs\ncom.tremont.earthblocks";
+            ? "EarthBlocks 0.3.1\nNo pack loaded."
+            : $"EarthBlocks 0.3.1\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads · {p.Pois.Count} POIs\n{p.PackCount} pack(s)\n\nMap / Walk · city JSON packs\ncom.tremont.earthblocks";
         await DisplayAlert("About EarthBlocks", body, "OK");
     }
 
@@ -469,7 +469,6 @@ public sealed class PackData
     {
         Name = "Demo",
         Spawn = new[] { 0f, 1.7f, 0f },
-        Buildings = { new Solid { Min = new[] { -10f, 0f, -10f }, Max = new[] { 10f, 6f, 10f }, Material = "library" } },
-        Pois = { new Poi { Name = "Demo Library", Position = new[] { 0f, 0f, 0f } } }
+        Buildings = { new Solid { Min = new[] { -10f, 0f, -10f }, Max = new[] { 10f, 6f, 10f }, Material = "library" } }
     };
 }
