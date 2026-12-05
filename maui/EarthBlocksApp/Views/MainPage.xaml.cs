@@ -30,7 +30,7 @@ public partial class MainPage : ContentPage
         {
             _pack = await PackData.LoadAllBundledAsync();
             GoToSpawn();
-            StatusLabel.Text = $"{_pack.Name}  ·  {_pack.Buildings.Count} bld  ·  {_pack.Roads.Count} roads";
+            StatusLabel.Text = $"{_pack.Name}  ·  {_pack.Buildings.Count} bld  ·  {_pack.Roads.Count} roads  ·  chunk {_pack.ChunkSize}";
             TitleLabel.Text = "EarthBlocks";
             SyncYawUi();
         }
@@ -80,8 +80,8 @@ public partial class MainPage : ContentPage
     async void OnAbout(object? s, EventArgs e)
     {
         var p = _pack;
-        var body = p == null ? "EarthBlocks 0.3.12\nNo pack."
-            : $"EarthBlocks 0.3.12\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads\n{p.Streets.Count} street labels\n\nWalk: slider turns · hold to move\n\ncom.tremont.earthblocks";
+        var body = p == null ? "EarthBlocks 0.3.13\nNo pack."
+            : $"EarthBlocks 0.3.13\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads\nChunk size: {p.ChunkSize}m\n{p.Streets.Count} street labels\n\nWalk: slider turns · hold to move\n\ncom.tremont.earthblocks";
         await DisplayAlert("About", body, "OK");
     }
 
@@ -229,7 +229,7 @@ public partial class MainPage : ContentPage
         canvas.ClipRectangle(box);
         float mpp = 2.5f, cx = ox + size * 0.5f, cy = oy + size * 0.5f;
         PointF W(float x, float z) => new(cx + (x - _camX) / mpp, cy - (z - _camZ) / mpp);
-        const float range = 180f;
+        const float range = 320f;
         if (_pack != null)
         {
             foreach (var r in _pack.Roads)
@@ -286,7 +286,6 @@ public partial class MainPage : ContentPage
             var s = W(p.Position[0], p.Position[2]);
             canvas.FillColor = Colors.White; canvas.FillCircle(s.X, s.Y, 3);
         }
-        // Street name labels (map mode, when zoomed in)
         if (_mpp < 1.6f && _pack.Streets.Count > 0)
         {
             canvas.FontSize = 11;
@@ -294,11 +293,11 @@ public partial class MainPage : ContentPage
             foreach (var st in _pack.Streets)
             {
                 if (st.Position is not { Length: >= 3 } || string.IsNullOrEmpty(st.Name)) continue;
-                float dx = st.Position[0] - _camX, dz = st.Position[2] - _camZ;
-                if (Math.Abs(dx) > 280 || Math.Abs(dz) > 280) continue;
-                var p = W(st.Position[0], st.Position[2]);
-                if (p.X < -40 || p.X > dirty.Width + 40 || p.Y < -20 || p.Y > dirty.Height + 20) continue;
-                canvas.DrawString(st.Name, p.X, p.Y, HorizontalAlignment.Center);
+                float sdx = st.Position[0] - _camX, sdz = st.Position[2] - _camZ;
+                if (Math.Abs(sdx) > 400 || Math.Abs(sdz) > 400) continue;
+                var sp = W(st.Position[0], st.Position[2]);
+                if (sp.X < -40 || sp.X > dirty.Width + 40 || sp.Y < -20 || sp.Y > dirty.Height + 20) continue;
+                canvas.DrawString(st.Name, sp.X, sp.Y, HorizontalAlignment.Center);
             }
         }
         canvas.FillColor = Colors.Yellow; canvas.FillCircle(cx, cy, 7);
@@ -333,7 +332,7 @@ public partial class MainPage : ContentPage
             float minD = float.MaxValue;
             for (int k = 0; k < 8; k++)
                 if (corners[k].z > 0.5f) minD = Math.Min(minD, corners[k].z);
-            if (minD > 130 || minD == float.MaxValue) return;
+            if (minD > 220 || minD == float.MaxValue) return;
             PointF Proj((float x, float y, float z) c)
             {
                 float d = Math.Max(c.z, 0.5f);
@@ -399,6 +398,7 @@ public partial class MainPage : ContentPage
 public sealed class PackData
 {
     public string Name { get; set; } = "";
+    public int ChunkSize { get; set; } = 256;
     public List<Solid> Buildings { get; set; } = new();
     public List<Solid> Roads { get; set; } = new();
     public List<Poi> Pois { get; set; } = new();
@@ -428,6 +428,7 @@ public sealed class PackData
         using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;
         var pack = new PackData { Name = root.GetProperty("name").GetString() ?? "City" };
+        if (root.TryGetProperty("chunkSize", out var cs) && cs.TryGetInt32(out var csv)) pack.ChunkSize = csv;
         if (root.TryGetProperty("spawn", out var sp) && sp.TryGetProperty("position", out var pos))
             pack.Spawn = pos.EnumerateArray().Select(x => x.GetSingle()).ToArray();
 
@@ -518,6 +519,7 @@ public sealed class PackData
     public static PackData DemoFallback() => new()
     {
         Name = "Tremont, Illinois (fallback)",
+        ChunkSize = 256,
         Spawn = new[] { 1566f, 1.7f, 1513f },
         Buildings =
         {
