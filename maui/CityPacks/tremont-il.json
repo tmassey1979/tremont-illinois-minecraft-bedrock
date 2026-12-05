@@ -4,7 +4,7 @@
   "name": "Tremont, Illinois",
   "origin": { "lat": 40.512, "lon": -89.510 },
   "chunkSize": 64,
-  "notes": "Landmarks verified from POI coords. Roads near core approximate. Buildings with id est_* are estimated fillers, not surveyed footprints.",
+  "notes": "Buildings: Microsoft footprints via IL DNR (1264 AABBs). Roads: OSM parts. Landmarks verified. Heights estimated from area.",
   "materials": {
     "school": "#8B4513",
     "church": "#708090",
@@ -24,45 +24,9 @@
     { "id": "library", "min": [1552, 0, 1503], "max": [1580, 6, 1523], "material": "library" },
     { "id": "post_office", "min": [1618, 0, 1594], "max": [1636, 5, 1608], "material": "civic" },
     { "id": "fire_dept", "min": [1611, 0, 1406], "max": [1641, 6, 1428], "material": "fire" },
-    { "id": "perdues", "min": [1571, 0, 1548], "max": [1587, 4, 1560], "material": "commercial" },
-    { "id": "est_house_1", "min": [1420, 0, 1520], "max": [1430, 4, 1532], "material": "residential", "estimated": true },
-    { "id": "est_house_2", "min": [1438, 0, 1520], "max": [1448, 4, 1532], "material": "residential", "estimated": true },
-    { "id": "est_house_3", "min": [1456, 0, 1520], "max": [1466, 4, 1532], "material": "residential", "estimated": true },
-    { "id": "est_house_4", "min": [1474, 0, 1520], "max": [1484, 4, 1532], "material": "residential", "estimated": true },
-    { "id": "est_house_5", "min": [1492, 0, 1520], "max": [1502, 4, 1532], "material": "residential", "estimated": true },
-    { "id": "est_house_6", "min": [1510, 0, 1520], "max": [1520, 4, 1532], "material": "residential", "estimated": true },
-    { "id": "est_house_7", "min": [1528, 0, 1520], "max": [1538, 4, 1532], "material": "residential", "estimated": true },
-    { "id": "est_house_8", "min": [1590, 0, 1520], "max": [1600, 4, 1532], "material": "residential", "estimated": true },
-    { "id": "est_house_9", "min": [1608, 0, 1520], "max": [1618, 4, 1532], "material": "residential", "estimated": true },
-    { "id": "est_house_10", "min": [1626, 0, 1520], "max": [1636, 4, 1532], "material": "residential", "estimated": true },
-    { "id": "est_house_11", "min": [1644, 0, 1520], "max": [1654, 4, 1532], "material": "residential", "estimated": true },
-    { "id": "est_house_12", "min": [1662, 0, 1520], "max": [1672, 4, 1532], "material": "residential", "estimated": true },
-    { "id": "est_house_13", "min": [1680, 0, 1520], "max": [1690, 4, 1532], "material": "residential", "estimated": true },
-    { "id": "est_house_14", "min": [1698, 0, 1520], "max": [1708, 4, 1532], "material": "residential", "estimated": true },
-    { "id": "est_house_15", "min": [1420, 0, 1488], "max": [1430, 4, 1500], "material": "residential", "estimated": true },
-    { "id": "est_house_16", "min": [1440, 0, 1488], "max": [1450, 4, 1500], "material": "residential", "estimated": true },
-    { "id": "est_house_17", "min": [1460, 0, 1488], "max": [1470, 4, 1500], "material": "residential", "estimated": true },
-    { "id": "est_house_18", "min": [1480, 0, 1488], "max": [1490, 4, 1500], "material": "residential", "estimated": true },
-    { "id": "est_house_19", "min": [1500, 0, 1488], "max": [1510, 4, 1500], "material": "residential", "estimated": true },
-    { "id": "est_house_20", "min": [1520, 0, 1488], "max": [1530, 4, 1500], "material": "residential", "estimated": true },
-    { "id": "est_house_21", "min": [1635, 0, 1430], "max": [1647, 4, 1442], "material": "residential", "estimated": true },
-    { "id": "est_house_22", "min": [1635, 0, 1446], "max": [1647, 4, 1458], "material": "residential", "estimated": true },
-    { "id": "est_house_23", "min": [1635, 0, 1462], "max": [1647, 4, 1474], "material": "residential", "estimated": true },
-    { "id": "est_house_24", "min": [1635, 0, 1478], "max": [1647, 4, 1490], "material": "residential", "estimated": true },
-    { "id": "est_house_25", "min": [1635, 0, 1494], "max": [1647, 4, 1506], "material": "residential", "estimated": true },
-    { "id": "est_house_26", "min": [1510, 0, 1560], "max": [1522, 4, 1572], "material": "residential", "estimated": true }
+    { "id": "perdues", "min": [1571, 0, 1548], "max": [1587, 4, 1560], "material": "commercial" }
   ],
-  "roads": [
-    { "id": "lib-ew", "min": [1400, 0, 1510], "max": [1801, 0.15, 1517], "material": "road" },
-    { "id": "lib-ns", "min": [1563, 0, 1400], "max": [1570, 0.15, 1701], "material": "road" },
-    { "id": "pearl-ish", "min": [1100, 0, 1695], "max": [1301, 0.15, 1703], "material": "road" },
-    { "id": "fire-ew", "min": [1600, 0, 1410], "max": [1651, 0.15, 1417], "material": "road" },
-    { "id": "fire-ns", "min": [1623, 0, 1410], "max": [1630, 0.15, 1521], "material": "road" },
-    { "id": "est-row-north", "min": [1450, 0, 1600], "max": [1700, 0.12, 1606], "material": "road" },
-    { "id": "est-row-mid", "min": [1450, 0, 1550], "max": [1700, 0.12, 1556], "material": "road" },
-    { "id": "est-col-west", "min": [1480, 0, 1450], "max": [1486, 0.12, 1650], "material": "road" },
-    { "id": "est-col-east", "min": [1680, 0, 1450], "max": [1686, 0.12, 1650], "material": "road" }
-  ],
+  "roads": [],
   "pois": [
     { "id": "poi-hs", "name": "Tremont High School", "position": [1191, 0, 1699], "type": "school" },
     { "id": "poi-elem", "name": "Tremont Elementary School", "position": [1755, 0, 1513], "type": "school" },
@@ -73,5 +37,17 @@
     { "id": "poi-fire", "name": "Tremont Fire Department", "position": [1626, 0, 1417], "type": "fire" },
     { "id": "poi-perdues", "name": "Perdue's Grill", "position": [1579, 0, 1554], "type": "commercial" }
   ],
-  "spawn": { "position": [1566, 1.7, 1513], "yaw": 0 }
+  "spawn": { "position": [1566, 1.7, 1513], "yaw": 0 },
+  "buildingParts": [
+    "CityPacks/tremont-buildings-0.json",
+    "CityPacks/tremont-buildings-1.json",
+    "CityPacks/tremont-buildings-2.json",
+    "CityPacks/tremont-buildings-3.json"
+  ],
+  "roadParts": [
+    "CityPacks/tremont-roads-0.json",
+    "CityPacks/tremont-roads-1.json",
+    "CityPacks/tremont-roads-2.json",
+    "CityPacks/tremont-roads-3.json"
+  ]
 }
