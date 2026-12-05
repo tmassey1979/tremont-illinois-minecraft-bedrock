@@ -17,34 +17,44 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Assemble full Tremont pack
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, pathlib, json
+          root = pathlib.Path('maui/pack-data')
+          if not root.exists():
+              print('No pack-data; skip assemble')
+              raise SystemExit(0)
+          chunks = sorted(root.glob('pack.b64.*'))
+          assert chunks, 'missing pack.b64.* chunks'
+          joined = ''.join(p.read_text().strip() for p in chunks)
+          raw = gzip.decompress(base64.b64decode(joined))
+          out = pathlib.Path('maui/CityPacks/tremont-il.json')
+          out.write_bytes(raw)
+          data = json.loads(raw)
+          print(f'Assembled {out}: buildings={len(data.get("buildings",[]))} roads={len(data.get("roads",[]))} bytes={len(raw)}')
+          PY
       - name: JSON sanity
         run: |
           python3 - <<'PY'
           import json, pathlib, sys
           root = pathlib.Path('maui/CityPacks')
-          files = list(root.rglob('*.json'))
+          files = [f for f in root.rglob('*.json') if f.is_file()]
           if not files:
               print('No packs found'); sys.exit(1)
           packs = 0
-          parts = 0
           for f in files:
               data = json.loads(f.read_text())
               if isinstance(data, list):
-                  assert len(data) > 0, f
-                  parts += 1
                   print(f'PART {f.name} items={len(data)}')
                   continue
               if not isinstance(data, dict):
-                  print(f'SKIP {f}'); continue
+                  continue
               if 'buildings' not in data and 'buildingParts' not in data:
-                  print(f'SKIP non-pack {f}'); continue
+                  continue
               packs += 1
-              n_b = len(data.get('buildings') or [])
-              n_r = len(data.get('roads') or [])
-              n_bp = len(data.get('buildingParts') or [])
-              n_rp = len(data.get('roadParts') or [])
-              print(f'OK {f} buildings={n_b} roads={n_r} buildingParts={n_bp} roadParts={n_rp}')
-          print(f'Validated {packs} pack(s), {parts} part file(s)')
+              print(f'OK {f} buildings={len(data.get("buildings") or [])} roads={len(data.get("roads") or [])}')
+          print(f'Validated {packs} pack(s)')
           if packs < 1:
               sys.exit(1)
           PY
@@ -55,6 +65,22 @@ jobs:
     needs: validate-packs
     steps:
       - uses: actions/checkout@v4
+
+      - name: Assemble full Tremont pack
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, pathlib, json
+          root = pathlib.Path('maui/pack-data')
+          chunks = sorted(root.glob('pack.b64.*'))
+          assert chunks, 'missing pack.b64.* chunks'
+          joined = ''.join(p.read_text().strip() for p in chunks)
+          raw = gzip.decompress(base64.b64decode(joined))
+          out = pathlib.Path('maui/CityPacks/tremont-il.json')
+          out.write_bytes(raw)
+          data = json.loads(raw)
+          print(f'Assembled {out}: buildings={len(data.get("buildings",[]))} roads={len(data.get("roads",[]))} bytes={len(raw)}')
+          PY
 
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v4

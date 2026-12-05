@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version (e.g. 0.2.0)'
+        description: 'Release version (e.g. 0.2.1)'
         required: true
-        default: '0.2.0'
+        default: '0.2.1'
   push:
     tags:
       - 'v*'
@@ -20,6 +20,22 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Assemble full Tremont pack
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, pathlib, json
+          root = pathlib.Path('maui/pack-data')
+          chunks = sorted(root.glob('pack.b64.*'))
+          assert chunks, 'missing pack.b64.* chunks'
+          joined = ''.join(p.read_text().strip() for p in chunks)
+          raw = gzip.decompress(base64.b64decode(joined))
+          out = pathlib.Path('maui/CityPacks/tremont-il.json')
+          out.write_bytes(raw)
+          data = json.loads(raw)
+          print(f'Assembled {out}: buildings={len(data.get("buildings",[]))} roads={len(data.get("roads",[]))} bytes={len(raw)}')
+          PY
 
       - name: Resolve version
         id: ver
@@ -75,9 +91,6 @@ jobs:
           SIGNED=$(find release-out -name '*Signed*.apk' | head -1)
           if [ -n "$SIGNED" ]; then
             cp "$SIGNED" "EarthBlocks-${{ steps.ver.outputs.version }}-Signed.apk"
-            echo "apk_path=EarthBlocks-${{ steps.ver.outputs.version }}-Signed.apk" >> $GITHUB_OUTPUT
-          else
-            echo "apk_path=EarthBlocks-${{ steps.ver.outputs.version }}.apk" >> $GITHUB_OUTPUT
           fi
           ls -la EarthBlocks-*.apk
 
@@ -96,19 +109,14 @@ jobs:
           body: |
             ## EarthBlocks ${{ steps.ver.outputs.version }}
 
-            Android APK (arm64) — blocky walkthrough of Tremont, Illinois.
+            **Full Tremont map** — 1,272 buildings + 1,615 road segments (Microsoft footprints + OSM).
 
             **Install**
-            1. Download the `-Signed.apk` (or the plain `.apk`)
-            2. Allow install from this source on your phone
-            3. Open **EarthBlocks** (`com.tremont.earthblocks`)
+            1. Download **EarthBlocks-x.y.z-Signed.apk**
+            2. Allow install from this source
+            3. Open EarthBlocks (`com.tremont.earthblocks`)
 
-            **In this build**
-            - Full Microsoft building footprints for Tremont (city pack parts)
-            - OSM road segments
-            - Map + Walk modes, POI jumps, collision
-
-            Built by GitHub Actions from `main`.
+            Map / Walk modes, POI jumps, collision. Status bar shows building count.
           files: |
             EarthBlocks-*.apk
           draft: false
