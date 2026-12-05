@@ -84,8 +84,8 @@ public partial class MainPage : ContentPage
     async void OnAbout(object? s, EventArgs e)
     {
         var p = _pack;
-        var body = p == null ? "EarthBlocks 0.3.7\nNo pack."
-            : $"EarthBlocks 0.3.7\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads · {p.Streets.Count} streets\nTextures: {_texturePaths.Count}\n\nWalk: slider turns 360°\nHold ↑↓ forward/back · ←→ strafe\nPhoto: assign real photo to nearest building\n\ncom.tremont.earthblocks";
+        var body = p == null ? "EarthBlocks 0.3.9\nNo pack."
+            : $"EarthBlocks 0.3.9\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads · {p.Streets.Count} streets\nTextures: {_texturePaths.Count}\n\nWalk: slider turns 360°\nHold ↑↓ forward/back · ←→ strafe\nPhoto: assign facade photo\n\ncom.tremont.earthblocks";
         await DisplayAlert("About", body, "OK");
     }
 
@@ -170,8 +170,6 @@ public partial class MainPage : ContentPage
         var options = nearest.Select(t =>
         {
             string label = t.b.Label ?? t.b.Address ?? t.b.Id ?? "building";
-            if (!string.IsNullOrEmpty(t.b.Address) && t.b.Label != t.b.Address)
-                label = $"{label} — {t.b.Address}";
             return $"{label}  ({MathF.Sqrt(t.d):0}m)";
         }).ToArray();
 
@@ -192,7 +190,6 @@ public partial class MainPage : ContentPage
             await using (var src = await photo.OpenReadAsync())
             await using (var dst = File.Create(dest))
                 await src.CopyToAsync(dst);
-
             _texturePaths[id] = dest;
             await SaveTextureIndexAsync();
             await LoadOneTextureAsync(id, dest);
@@ -420,7 +417,6 @@ public partial class MainPage : ContentPage
         float yawR = _yaw * (float)(Math.PI / 180.0);
         float cos = MathF.Cos(yawR), sin = MathF.Sin(yawR);
         var draws = new List<(float depth, Action draw)>();
-
         PointF Proj((float x, float y, float z) c)
         {
             float d = Math.Max(c.z, 0.45f);
@@ -432,7 +428,6 @@ public partial class MainPage : ContentPage
             float lx = x - _camX, lz = z - _camZ;
             return (lx * cos - lz * sin, y - _camY, lx * sin + lz * cos);
         }
-
         if (_pack != null)
         {
             foreach (var r in _pack.Roads)
@@ -463,7 +458,6 @@ public partial class MainPage : ContentPage
                     }
                 }));
             }
-
             foreach (var b in _pack.Buildings)
             {
                 if (b.Min is not { Length: >= 3 } || b.Max is not { Length: >= 3 }) continue;
@@ -481,8 +475,6 @@ public partial class MainPage : ContentPage
                 string? bid = b.Id;
                 bool hasTex = bid != null && _textures.ContainsKey(bid);
                 string? label = b.Label ?? b.Address;
-                string? address = b.Address;
-
                 draws.Add((minD, () =>
                 {
                     var wallFaces = new[] { (0,1,5,4,0.95f),(1,2,6,5,0.75f),(2,3,7,6,0.85f),(3,0,4,7,0.65f) };
@@ -502,20 +494,13 @@ public partial class MainPage : ContentPage
                                 float maxX = Math.Max(Math.Max(a.X, bp.X), Math.Max(c.X, d.X));
                                 float minY = Math.Min(Math.Min(a.Y, bp.Y), Math.Min(c.Y, d.Y));
                                 float maxY = Math.Max(Math.Max(a.Y, bp.Y), Math.Max(c.Y, d.Y));
-                                canvas.SaveState();
-                                canvas.ClipPath(path);
+                                canvas.SaveState(); canvas.ClipPath(path);
                                 canvas.DrawImage(_textures[bid], minX, minY, Math.Max(1, maxX - minX), Math.Max(1, maxY - minY));
                                 canvas.RestoreState();
                             }
-                            catch
-                            {
-                                canvas.FillColor = Shade(baseColor, shade); canvas.FillPath(path);
-                            }
+                            catch { canvas.FillColor = Shade(baseColor, shade); canvas.FillPath(path); }
                         }
-                        else
-                        {
-                            canvas.FillColor = Shade(baseColor, shade); canvas.FillPath(path);
-                        }
+                        else { canvas.FillColor = Shade(baseColor, shade); canvas.FillPath(path); }
                         canvas.StrokeColor = Color.FromRgba(0, 0, 0, 70); canvas.StrokeSize = 1; canvas.DrawPath(path);
                     }
                     {
@@ -524,7 +509,7 @@ public partial class MainPage : ContentPage
                         var path = new PathF(); path.MoveTo(a); path.LineTo(bp); path.LineTo(c); path.LineTo(d); path.Close();
                         canvas.FillColor = Shade(baseColor, 0.45f); canvas.FillPath(path);
                     }
-                    if (minD < 45f && (!string.IsNullOrEmpty(label) || !string.IsNullOrEmpty(address)))
+                    if (minD < 45f && !string.IsNullOrEmpty(label))
                     {
                         float mx = (x0 + x1) * 0.5f, mz = (z0 + z1) * 0.5f;
                         var top = Cam(mx, y1 + 0.4f, mz);
@@ -532,18 +517,11 @@ public partial class MainPage : ContentPage
                         {
                             var p = Proj(top);
                             canvas.FontSize = 12; canvas.FontColor = Colors.White;
-                            canvas.DrawString(label ?? address ?? "", p.X, p.Y - 14, HorizontalAlignment.Center);
-                            if (!string.IsNullOrEmpty(address) && address != label)
-                            {
-                                canvas.FontSize = 10;
-                                canvas.FontColor = Color.FromRgba(230, 230, 180, 220);
-                                canvas.DrawString(address, p.X, p.Y, HorizontalAlignment.Center);
-                            }
+                            canvas.DrawString(label, p.X, p.Y - 14, HorizontalAlignment.Center);
                         }
                     }
                 }));
             }
-
             foreach (var st in _pack.Streets)
             {
                 if (st.Position is not { Length: >= 3 }) continue;
@@ -562,7 +540,6 @@ public partial class MainPage : ContentPage
                 }));
             }
         }
-
         foreach (var item in draws.OrderByDescending(d => d.depth)) item.draw();
         canvas.StrokeColor = Colors.White; canvas.StrokeSize = 1;
         canvas.DrawLine(cx - 8, dirty.Height * 0.5f, cx + 8, dirty.Height * 0.5f);
@@ -660,6 +637,47 @@ public sealed class PackData
         }
         ReadSolids("buildings", pack.Buildings);
         ReadSolids("roads", pack.Roads);
+
+        async Task LoadPartArraysAsync(string prop, List<Solid> target)
+        {
+            if (!root.TryGetProperty(prop, out var arr) || arr.ValueKind != JsonValueKind.Array) return;
+            foreach (var el in arr.EnumerateArray())
+            {
+                var partName = el.GetString();
+                if (string.IsNullOrEmpty(partName)) continue;
+                var file = partName.Split('/').Last();
+                foreach (var logical in new[] { partName, "CityPacks/" + file, file })
+                {
+                    try
+                    {
+                        await using var ps = await FileSystem.OpenAppPackageFileAsync(logical);
+                        using var pr = new StreamReader(ps);
+                        var pjson = await pr.ReadToEndAsync();
+                        using var pdoc = JsonDocument.Parse(pjson);
+                        if (pdoc.RootElement.ValueKind != JsonValueKind.Array) continue;
+                        foreach (var pe in pdoc.RootElement.EnumerateArray())
+                        {
+                            var s = new Solid
+                            {
+                                Id = pe.TryGetProperty("id", out var id) ? id.GetString() : null,
+                                Material = pe.TryGetProperty("material", out var m) ? m.GetString() : "residential",
+                                Name = pe.TryGetProperty("name", out var nm) ? nm.GetString() : null,
+                            };
+                            if (pe.TryGetProperty("min", out var mn))
+                                s.Min = mn.EnumerateArray().Select(x => x.GetSingle()).ToArray();
+                            if (pe.TryGetProperty("max", out var mx))
+                                s.Max = mx.EnumerateArray().Select(x => x.GetSingle()).ToArray();
+                            target.Add(s);
+                        }
+                        break;
+                    }
+                    catch { }
+                }
+            }
+        }
+        await LoadPartArraysAsync("buildingParts", pack.Buildings);
+        await LoadPartArraysAsync("roadParts", pack.Roads);
+
         if (root.TryGetProperty("streets", out var streets) && streets.ValueKind == JsonValueKind.Array)
         {
             foreach (var el in streets.EnumerateArray())
