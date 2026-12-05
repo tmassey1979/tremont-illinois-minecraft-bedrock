@@ -5,7 +5,7 @@ public sealed class CityPack
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
     public OriginDto Origin { get; set; } = new();
-    public int ChunkSize { get; set; } = 64;
+    public int ChunkSize { get; set; } = 256;
     public Dictionary<string, string> Materials { get; set; } = new();
     public List<BuildingDto> Buildings { get; set; } = new();
     public List<RoadDto> Roads { get; set; } = new();
