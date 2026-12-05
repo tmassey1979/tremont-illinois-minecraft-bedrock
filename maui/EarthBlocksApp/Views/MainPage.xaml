@@ -22,6 +22,7 @@
                 <Button Text="Fire" Clicked="OnJumpFire" Padding="10,4" />
                 <Button Text="HS" Clicked="OnJumpHs" Padding="10,4" />
                 <Button Text="POIs" Clicked="OnShowPois" Padding="10,4" />
+                <Button Text="Photo" Clicked="OnPhotoTexture" Padding="10,4" BackgroundColor="#3d5a27" TextColor="White" />
                 <Button Text="About" Clicked="OnAbout" Padding="10,4" />
             </HorizontalStackLayout>
         </ScrollView>
