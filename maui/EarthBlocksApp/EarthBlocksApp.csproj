@@ -9,8 +9,8 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>EarthBlocks</ApplicationTitle>
     <ApplicationId>com.tremont.earthblocks</ApplicationId>
-    <ApplicationDisplayVersion>0.3.10</ApplicationDisplayVersion>
-    <ApplicationVersion>30</ApplicationVersion>
+    <ApplicationDisplayVersion>0.3.6</ApplicationDisplayVersion>
+    <ApplicationVersion>26</ApplicationVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
@@ -28,7 +28,6 @@
   </ItemGroup>
   <ItemGroup>
     <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
-    <MauiAsset Include="..\CityPacks\**\*.json" Link="Resources\Raw\CityPacks\%(Filename)%(Extension)" LogicalName="CityPacks/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.0" />
