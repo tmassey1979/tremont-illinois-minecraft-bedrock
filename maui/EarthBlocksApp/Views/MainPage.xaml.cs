@@ -65,7 +65,7 @@ public partial class MainPage : ContentPage
     void OnJumpLibrary(object? s, EventArgs e) => JumpToPoi("Library");
     void OnJumpFire(object? s, EventArgs e) => JumpToPoi("Fire");
     void OnJumpHs(object? s, EventArgs e) => JumpToPoi("High School");
-    void OnJumpSuburb(object? s, EventArgs e) => JumpToPoi("Demo Shop");
+    void OnJumpSuburb(object? s, EventArgs e) => JumpToPoi("Library");
 
     void OnHome(object? s, EventArgs e)
     {
@@ -81,8 +81,8 @@ public partial class MainPage : ContentPage
     {
         var p = _pack;
         var body = p == null
-            ? "EarthBlocks 0.3.2\nNo pack loaded."
-            : $"EarthBlocks 0.3.2\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads · {p.Pois.Count} POIs\n{p.PackCount} pack(s)\n\nMap / Walk · city JSON packs\ncom.tremont.earthblocks";
+            ? "EarthBlocks 0.3.5\nNo pack loaded."
+            : $"EarthBlocks 0.3.5\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads · {p.Pois.Count} POIs\n{p.PackCount} pack(s)\n\nMap / Walk · real Tremont only\ncom.tremont.earthblocks";
         await DisplayAlert("About EarthBlocks", body, "OK");
     }
 
@@ -116,7 +116,7 @@ public partial class MainPage : ContentPage
     {
         HintLabel.Text = _walkMode
             ? "Walk: left move · right look (yaw+pitch) · collision"
-            : "Map: pan · +/- zoom · POI / Suburb";
+            : "Map: pan · +/- zoom · POI";
     }
 
     void OnStartInteraction(object? sender, TouchEventArgs e)
@@ -191,37 +191,58 @@ public partial class MainPage : ContentPage
 
     void PaintMinimap(ICanvas canvas, RectF dirty)
     {
+        // Small corner overlay only — clip so geometry never covers the walk view
         const float size = 110f;
         float ox = dirty.Width - size - 12, oy = 12;
-        canvas.FillColor = Color.FromRgba(0, 0, 0, 140);
-        canvas.FillRoundedRectangle(ox, oy, size, size, 8);
+        var box = new RectF(ox, oy, size, size);
+
+        canvas.SaveState();
+        canvas.FillColor = Color.FromRgba(0, 0, 0, 160);
+        canvas.FillRoundedRectangle(box, 8);
+        canvas.ClipRectangle(box);
+
         float mpp = 2.5f;
         float cx = ox + size * 0.5f, cy = oy + size * 0.5f;
         PointF W(float x, float z) => new(cx + (x - _camX) / mpp, cy - (z - _camZ) / mpp);
+
+        const float range = 180f;
         if (_pack != null)
         {
             foreach (var r in _pack.Roads)
             {
                 if (r.Min is not { Length: >= 3 } || r.Max is not { Length: >= 3 }) continue;
+                float mx = (r.Min[0] + r.Max[0]) * 0.5f, mz = (r.Min[2] + r.Max[2]) * 0.5f;
+                if (Math.Abs(mx - _camX) > range || Math.Abs(mz - _camZ) > range) continue;
                 var a = W(r.Min[0], r.Min[2]); var b = W(r.Max[0], r.Max[2]);
+                float x0 = Math.Min(a.X, b.X), y0 = Math.Min(a.Y, b.Y);
+                float w = Math.Max(1, Math.Abs(b.X - a.X)), h = Math.Max(1, Math.Abs(b.Y - a.Y));
                 canvas.FillColor = Color.FromRgb(60, 60, 60);
-                canvas.FillRectangle(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y),
-                    Math.Max(1, Math.Abs(b.X - a.X)), Math.Max(1, Math.Abs(b.Y - a.Y)));
+                canvas.FillRectangle(x0, y0, w, h);
             }
             foreach (var b in _pack.Buildings)
             {
                 if (b.Min is not { Length: >= 3 } || b.Max is not { Length: >= 3 }) continue;
+                float mx = (b.Min[0] + b.Max[0]) * 0.5f, mz = (b.Min[2] + b.Max[2]) * 0.5f;
+                if (Math.Abs(mx - _camX) > range || Math.Abs(mz - _camZ) > range) continue;
                 var a = W(b.Min[0], b.Min[2]); var c = W(b.Max[0], b.Max[2]);
+                float x0 = Math.Min(a.X, c.X), y0 = Math.Min(a.Y, c.Y);
+                float w = Math.Max(1, Math.Abs(c.X - a.X)), h = Math.Max(1, Math.Abs(c.Y - a.Y));
                 canvas.FillColor = Mat(b.Material);
-                canvas.FillRectangle(Math.Min(a.X, c.X), Math.Min(a.Y, c.Y),
-                    Math.Max(1, Math.Abs(c.X - a.X)), Math.Max(1, Math.Abs(c.Y - a.Y)));
+                canvas.FillRectangle(x0, y0, w, h);
             }
         }
+
         canvas.FillColor = Colors.Yellow;
         canvas.FillCircle(cx, cy, 4);
         float yawR = _yaw * (float)(Math.PI / 180.0);
-        canvas.StrokeColor = Colors.Yellow; canvas.StrokeSize = 2;
+        canvas.StrokeColor = Colors.Yellow;
+        canvas.StrokeSize = 2;
         canvas.DrawLine(cx, cy, cx + MathF.Sin(yawR) * 12, cy - MathF.Cos(yawR) * 12);
+        canvas.RestoreState();
+
+        canvas.StrokeColor = Color.FromRgba(255, 255, 255, 180);
+        canvas.StrokeSize = 1.5f;
+        canvas.DrawRoundedRectangle(box, 8);
     }
 
     void PaintMap(ICanvas canvas, RectF dirty)
@@ -366,7 +387,7 @@ public sealed class PackData
 
     public static async Task<PackData> LoadAllBundledAsync()
     {
-        var names = new[] { "CityPacks/tremont-il.json", "CityPacks/demo-suburb.json" };
+        var names = new[] { "CityPacks/tremont-il.json" };
         PackData? merged = null; int loaded = 0;
         foreach (var name in names)
         {
@@ -426,64 +447,23 @@ public sealed class PackData
                 pack.Pois.Add(p);
             }
         }
-
-        var buildingPartNames = new List<string>();
-        var roadPartNames = new List<string>();
-        if (root.TryGetProperty("buildingParts", out var bpArr) && bpArr.ValueKind == JsonValueKind.Array)
-            foreach (var el in bpArr.EnumerateArray())
-                if (el.GetString() is { Length: > 0 } n) buildingPartNames.Add(n);
-        if (root.TryGetProperty("roadParts", out var rpArr) && rpArr.ValueKind == JsonValueKind.Array)
-            foreach (var el in rpArr.EnumerateArray())
-                if (el.GetString() is { Length: > 0 } n) roadPartNames.Add(n);
-
-        async Task LoadPartsAsync(List<string> names, List<Solid> target)
-        {
-            foreach (var partName in names)
-            {
-                var file = partName.Split('/').Last();
-                var candidates = new[]
-                {
-                    partName,
-                    "CityPacks/" + file,
-                    file,
-                    "Resources/Raw/CityPacks/" + file,
-                };
-                foreach (var logical in candidates)
-                {
-                    try
-                    {
-                        await using var ps = await FileSystem.OpenAppPackageFileAsync(logical);
-                        using var pr = new StreamReader(ps);
-                        var pjson = await pr.ReadToEndAsync();
-                        using var pdoc = JsonDocument.Parse(pjson);
-                        if (pdoc.RootElement.ValueKind != JsonValueKind.Array) continue;
-                        foreach (var el in pdoc.RootElement.EnumerateArray())
-                        {
-                            var s = new Solid
-                            {
-                                Material = el.TryGetProperty("material", out var m) ? m.GetString() : "residential"
-                            };
-                            if (el.TryGetProperty("min", out var mn))
-                                s.Min = mn.EnumerateArray().Select(x => x.GetSingle()).ToArray();
-                            if (el.TryGetProperty("max", out var mx))
-                                s.Max = mx.EnumerateArray().Select(x => x.GetSingle()).ToArray();
-                            target.Add(s);
-                        }
-                        break;
-                    }
-                    catch { }
-                }
-            }
-        }
-        await LoadPartsAsync(buildingPartNames, pack.Buildings);
-        await LoadPartsAsync(roadPartNames, pack.Roads);
         return pack;
     }
 
     public static PackData DemoFallback() => new()
     {
-        Name = "Demo",
-        Spawn = new[] { 0f, 1.7f, 0f },
-        Buildings = { new Solid { Min = new[] { -10f, 0f, -10f }, Max = new[] { 10f, 6f, 10f }, Material = "library" } }
+        Name = "Tremont, Illinois (fallback)",
+        Spawn = new[] { 1566f, 1.7f, 1513f },
+        Buildings =
+        {
+            new Solid { Min = new[] { 1161f, 0f, 1679f }, Max = new[] { 1221f, 8f, 1719f }, Material = "school" },
+            new Solid { Min = new[] { 1552f, 0f, 1503f }, Max = new[] { 1580f, 6f, 1523f }, Material = "library" },
+            new Solid { Min = new[] { 1611f, 0f, 1406f }, Max = new[] { 1641f, 6f, 1428f }, Material = "fire" },
+        },
+        Pois =
+        {
+            new Poi { Name = "Tremont High School", Position = new[] { 1191f, 0f, 1699f }, Type = "school" },
+            new Poi { Name = "Tremont District Public Library", Position = new[] { 1566f, 0f, 1513f }, Type = "library" },
+        }
     };
 }
