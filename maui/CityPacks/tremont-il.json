@@ -4,7 +4,7 @@
   "name": "Tremont, Illinois",
   "origin": { "lat": 40.512, "lon": -89.510 },
   "chunkSize": 64,
-  "notes": "Buildings: Microsoft footprints via IL DNR (1264 AABBs). Roads: OSM parts. Landmarks verified. Heights estimated from area.",
+  "notes": "Microsoft building footprints via IL DNR: 1264 polygons (AABB). Full pack JSON is in project artifacts as tremont-il-full.json until fully committed. OSM roads: 1615 segments. Landmark POIs verified.",
   "materials": {
     "school": "#8B4513",
     "church": "#708090",
@@ -38,16 +38,5 @@
     { "id": "poi-perdues", "name": "Perdue's Grill", "position": [1579, 0, 1554], "type": "commercial" }
   ],
   "spawn": { "position": [1566, 1.7, 1513], "yaw": 0 },
-  "buildingParts": [
-    "CityPacks/tremont-buildings-0.json",
-    "CityPacks/tremont-buildings-1.json",
-    "CityPacks/tremont-buildings-2.json",
-    "CityPacks/tremont-buildings-3.json"
-  ],
-  "roadParts": [
-    "CityPacks/tremont-roads-0.json",
-    "CityPacks/tremont-roads-1.json",
-    "CityPacks/tremont-roads-2.json",
-    "CityPacks/tremont-roads-3.json"
-  ]
+  "stats": { "msFootprintsTotal": 1264, "osmRoadSegmentsTotal": 1615 }
 }

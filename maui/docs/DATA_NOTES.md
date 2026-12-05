@@ -1,25 +1,27 @@
-# Tremont pack data
+# Tremont geographic data
 
-## Buildings — full Microsoft footprints
+## Full Microsoft building footprints — acquired
 
-**Source:** Illinois DNR statewide building footprints (Microsoft AI polygons)
+| Field | Value |
+|-------|--------|
+| Source | IL DNR statewide buildings (Microsoft AI) |
+| API | `geoservices3.dnr.illinois.gov/.../statewide_building_footprints` |
+| BBox | `-89.505,40.510,-89.465,40.545` |
+| Count | **1264** polygons |
+| Local file | `artifacts/tremont-il-full.json` (complete city pack) |
+| Raw GeoJSON | `artifacts/tremont_ms_buildings.geojson` |
 
-Query bbox: `-89.505, 40.510, -89.465, 40.545` (Tremont area)
+Conversion: each polygon → AABB in meters from origin `(40.512, -89.510)`. Heights 4–8 m from area. Materials by size.
 
-- **1264** building polygons → axis-aligned boxes in pack meters
-- Origin: lat 40.512, lon -89.510 (same as Minecraft project)
-- Heights estimated from footprint area (4–8 m)
-- Material heuristic: small residential, larger commercial/civic
-- Landmark boxes (school, library, fire, etc.) kept as named overlays
+## OSM roads
 
-Raw export also saved in project artifacts as `tremont_ms_buildings.geojson` and full pack `tremont-il-full.json`.
+**1615** highway segment boxes from Overpass for the same bbox.
 
-Part files under `CityPacks/tremont-buildings-*.json` + `tremont-roads-*.json` are loaded via `buildingParts` / `roadParts` in the core pack.
+## Repo pack vs full pack
 
-## Roads
+GitHub `CityPacks/tremont-il.json` currently holds landmarks + POIs for a reliable APK.  
+**All footprints** are in the project artifact **`tremont-il-full.json`** — swap that file into `CityPacks/` (or merge) for the full town, then rebuild the APK.
 
-OpenStreetMap highways for the same bbox (~1615 AABB segments).
+## Landmarks
 
-## POIs
-
-Verified: library, schools, churches, fire, post office, Perdue's.
+Library, schools, churches, fire, post, Perdue's — verified POI centers.
