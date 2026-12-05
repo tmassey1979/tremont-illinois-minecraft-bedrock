@@ -9,8 +9,8 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>EarthBlocks</ApplicationTitle>
     <ApplicationId>com.tremont.earthblocks</ApplicationId>
-    <ApplicationDisplayVersion>0.3.6</ApplicationDisplayVersion>
-    <ApplicationVersion>26</ApplicationVersion>
+    <ApplicationDisplayVersion>0.3.11</ApplicationDisplayVersion>
+    <ApplicationVersion>31</ApplicationVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
