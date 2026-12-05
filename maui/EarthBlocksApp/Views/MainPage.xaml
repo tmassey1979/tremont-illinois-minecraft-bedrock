@@ -4,7 +4,7 @@
              x:Class="EarthBlocksApp.Views.MainPage"
              Title="EarthBlocks"
              BackgroundColor="#1a1a1a">
-    <Grid RowDefinitions="Auto,Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
         <VerticalStackLayout Grid.Row="0" Padding="12,10" Spacing="2" BackgroundColor="#222">
             <Label x:Name="TitleLabel" Text="EarthBlocks" TextColor="White" FontSize="18" FontAttributes="Bold" />
             <Label x:Name="StatusLabel" Text="Loading…" TextColor="#cccccc" FontSize="13" />
@@ -21,7 +21,6 @@
                 <Button Text="Library" Clicked="OnJumpLibrary" Padding="10,4" />
                 <Button Text="Fire" Clicked="OnJumpFire" Padding="10,4" />
                 <Button Text="HS" Clicked="OnJumpHs" Padding="10,4" />
-                <Button Text="Suburb" Clicked="OnJumpSuburb" Padding="10,4" />
                 <Button Text="POIs" Clicked="OnShowPois" Padding="10,4" />
                 <Button Text="About" Clicked="OnAbout" Padding="10,4" />
             </HorizontalStackLayout>
@@ -33,7 +32,19 @@
                           DragInteraction="OnDragInteraction"
                           EndInteraction="OnEndInteraction" />
             <Label x:Name="HintLabel" Text="Drag to pan" TextColor="#66ffffff" FontSize="12"
-                   HorizontalOptions="Center" VerticalOptions="End" Margin="0,0,0,20" />
+                   HorizontalOptions="Center" VerticalOptions="End" Margin="0,0,0,12" />
+        </Grid>
+
+        <Grid x:Name="WalkBar" Grid.Row="3" IsVisible="False" Padding="12,8" BackgroundColor="#1e1e1e"
+              ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <Label Grid.Column="0" Text="Turn" TextColor="#aaa" VerticalOptions="Center" FontSize="13" />
+            <Slider x:Name="YawSlider" Grid.Column="1"
+                    Minimum="0" Maximum="360" Value="0"
+                    MinimumTrackColor="#4CAF50" MaximumTrackColor="#444"
+                    ThumbColor="#8BC34A"
+                    ValueChanged="OnYawSliderChanged" />
+            <Label x:Name="YawLabel" Grid.Column="2" Text="0°" TextColor="#ccc"
+                   WidthRequest="44" VerticalOptions="Center" FontSize="13" />
         </Grid>
     </Grid>
 </ContentPage>
