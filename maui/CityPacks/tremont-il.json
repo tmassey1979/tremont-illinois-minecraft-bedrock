@@ -2,12 +2,9 @@
   "formatVersion": 1,
   "id": "tremont-il",
   "name": "Tremont, Illinois",
-  "origin": {
-    "lat": 40.512,
-    "lon": -89.51
-  },
+  "origin": { "lat": 40.512, "lon": -89.51 },
   "chunkSize": 64,
-  "notes": "Full MS footprints (1272 buildings) + OSM roads (1615). Core holds landmarks; buildingParts/roadParts load the rest at runtime.",
+  "notes": "Landmarks + d0 detail part (50 nearest MS footprints). More parts landing in follow-up commits.",
   "materials": {
     "school": "#8B4513",
     "church": "#708090",
@@ -40,46 +37,10 @@
     {"id": "poi-fire", "name": "Tremont Fire Department", "position": [1626, 0, 1417], "type": "fire"},
     {"id": "poi-perdues", "name": "Perdue's Grill", "position": [1579, 0, 1554], "type": "commercial"}
   ],
-  "spawn": {"position": [1566, 1.7, 1513], "yaw": 0},
+  "spawn": { "position": [1566, 1.7, 1513], "yaw": 0 },
   "buildingParts": [
-    "CityPacks/tremont-buildings-0.json",
-    "CityPacks/tremont-buildings-1.json",
-    "CityPacks/tremont-buildings-2.json",
-    "CityPacks/tremont-buildings-3.json",
-    "CityPacks/tremont-buildings-4.json",
-    "CityPacks/tremont-buildings-5.json",
-    "CityPacks/tremont-buildings-6.json",
-    "CityPacks/tremont-buildings-7.json",
-    "CityPacks/tremont-buildings-8.json",
-    "CityPacks/tremont-buildings-9.json",
-    "CityPacks/tremont-buildings-10.json",
-    "CityPacks/tremont-buildings-11.json",
-    "CityPacks/tremont-buildings-12.json"
+    "CityPacks/d0.json"
   ],
-  "roadParts": [
-    "CityPacks/tremont-roads-0.json",
-    "CityPacks/tremont-roads-1.json",
-    "CityPacks/tremont-roads-2.json",
-    "CityPacks/tremont-roads-3.json",
-    "CityPacks/tremont-roads-4.json",
-    "CityPacks/tremont-roads-5.json",
-    "CityPacks/tremont-roads-6.json",
-    "CityPacks/tremont-roads-7.json",
-    "CityPacks/tremont-roads-8.json",
-    "CityPacks/tremont-roads-9.json",
-    "CityPacks/tremont-roads-10.json",
-    "CityPacks/tremont-roads-11.json",
-    "CityPacks/tremont-roads-12.json",
-    "CityPacks/tremont-roads-13.json",
-    "CityPacks/tremont-roads-14.json",
-    "CityPacks/tremont-roads-15.json",
-    "CityPacks/tremont-roads-16.json"
-  ],
-  "stats": {
-    "msFootprintsTotal": 1272,
-    "buildingsInCore": 8,
-    "buildingPartFiles": 13,
-    "roadPartFiles": 17,
-    "roadsTotal": 1615
-  }
+  "roadParts": [],
+  "stats": { "landmarks": 8, "detailParts": 1, "expectedBuildings": 58 }
 }
