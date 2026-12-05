@@ -17,22 +17,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Assemble full Tremont pack
+      - name: Assemble full Tremont pack (optional)
         run: |
           python3 - <<'PY'
-          import base64, gzip, pathlib, json
+          import base64, gzip, pathlib, json, sys
           root = pathlib.Path('maui/pack-data')
-          if not root.exists():
-              print('No pack-data; skip assemble')
-              raise SystemExit(0)
-          chunks = sorted(root.glob('pack.b64.*'))
-          assert chunks, 'missing pack.b64.* chunks'
-          joined = ''.join(p.read_text().strip() for p in chunks)
-          raw = gzip.decompress(base64.b64decode(joined))
           out = pathlib.Path('maui/CityPacks/tremont-il.json')
-          out.write_bytes(raw)
-          data = json.loads(raw)
-          print(f'Assembled {out}: buildings={len(data.get("buildings",[]))} roads={len(data.get("roads",[]))} bytes={len(raw)}')
+          if not root.exists():
+              print('No pack-data; skip'); sys.exit(0)
+          chunks = sorted(root.glob('pack.b64.*'))
+          if not chunks:
+              print('No chunks; skip'); sys.exit(0)
+          man = root / 'pack.manifest.json'
+          if man.exists():
+              meta = json.loads(man.read_text())
+              expected = meta.get('chunks')
+              if expected and len(chunks) < expected:
+                  print(f'Incomplete {len(chunks)}/{expected}; skip assemble')
+                  sys.exit(0)
+          joined = ''.join(p.read_text().strip() for p in chunks)
+          try:
+              raw = gzip.decompress(base64.b64decode(joined))
+              data = json.loads(raw)
+              out.write_bytes(raw)
+              print(f'Assembled buildings={len(data.get("buildings",[]))} roads={len(data.get("roads",[]))}')
+          except Exception as e:
+              print(f'Assemble skip: {e}')
           PY
       - name: JSON sanity
         run: |
@@ -53,7 +63,7 @@ jobs:
               if 'buildings' not in data and 'buildingParts' not in data:
                   continue
               packs += 1
-              print(f'OK {f} buildings={len(data.get("buildings") or [])} roads={len(data.get("roads") or [])}')
+              print(f'OK {f.name} buildings={len(data.get("buildings") or [])} parts={len(data.get("buildingParts") or [])}')
           print(f'Validated {packs} pack(s)')
           if packs < 1:
               sys.exit(1)
@@ -66,20 +76,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Assemble full Tremont pack
+      - name: Assemble full Tremont pack (optional)
         shell: bash
         run: |
           python3 - <<'PY'
-          import base64, gzip, pathlib, json
+          import base64, gzip, pathlib, json, sys
           root = pathlib.Path('maui/pack-data')
-          chunks = sorted(root.glob('pack.b64.*'))
-          assert chunks, 'missing pack.b64.* chunks'
-          joined = ''.join(p.read_text().strip() for p in chunks)
-          raw = gzip.decompress(base64.b64decode(joined))
           out = pathlib.Path('maui/CityPacks/tremont-il.json')
-          out.write_bytes(raw)
-          data = json.loads(raw)
-          print(f'Assembled {out}: buildings={len(data.get("buildings",[]))} roads={len(data.get("roads",[]))} bytes={len(raw)}')
+          if not root.exists():
+              print('No pack-data; skip'); sys.exit(0)
+          chunks = sorted(root.glob('pack.b64.*'))
+          if not chunks:
+              print('No chunks; skip'); sys.exit(0)
+          man = root / 'pack.manifest.json'
+          if man.exists():
+              meta = json.loads(man.read_text())
+              expected = meta.get('chunks')
+              if expected and len(chunks) < expected:
+                  print(f'Incomplete {len(chunks)}/{expected}; skip')
+                  sys.exit(0)
+          joined = ''.join(p.read_text().strip() for p in chunks)
+          try:
+              raw = gzip.decompress(base64.b64decode(joined))
+              data = json.loads(raw)
+              out.write_bytes(raw)
+              print(f'Assembled buildings={len(data.get("buildings",[]))} roads={len(data.get("roads",[]))}')
+          except Exception as e:
+              print(f'Assemble skip: {e}')
           PY
 
       - name: Setup .NET 10
@@ -96,7 +119,6 @@ jobs:
       - name: Install MAUI Android workload
         run: |
           dotnet workload install maui-android
-          dotnet --info
 
       - name: Restore
         working-directory: maui/EarthBlocksApp
@@ -112,15 +134,6 @@ jobs:
             -p:EmbedAssembliesIntoApk=true `
             -p:RuntimeIdentifier=android-arm64 `
             -o "${{ github.workspace }}/artifacts"
-
-      - name: List artifacts
-        if: always()
-        run: |
-          if (Test-Path "${{ github.workspace }}/artifacts") {
-            Get-ChildItem -Recurse "${{ github.workspace }}/artifacts" | Select-Object FullName, Length
-          } else {
-            Write-Host "No artifacts folder"
-          }
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

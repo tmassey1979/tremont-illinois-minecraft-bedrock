@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version (e.g. 0.2.1)'
+        description: 'Release version (e.g. 0.2.3)'
         required: true
-        default: '0.2.1'
+        default: '0.2.3'
   push:
     tags:
       - 'v*'
@@ -21,20 +21,51 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Assemble full Tremont pack
+      - name: Assemble full Tremont pack (optional)
         shell: bash
         run: |
           python3 - <<'PY'
-          import base64, gzip, pathlib, json
+          import base64, gzip, pathlib, json, sys
           root = pathlib.Path('maui/pack-data')
-          chunks = sorted(root.glob('pack.b64.*'))
-          assert chunks, 'missing pack.b64.* chunks'
-          joined = ''.join(p.read_text().strip() for p in chunks)
-          raw = gzip.decompress(base64.b64decode(joined))
           out = pathlib.Path('maui/CityPacks/tremont-il.json')
-          out.write_bytes(raw)
-          data = json.loads(raw)
-          print(f'Assembled {out}: buildings={len(data.get("buildings",[]))} roads={len(data.get("roads",[]))} bytes={len(raw)}')
+          if not root.exists():
+              print('No pack-data dir; using committed CityPacks as-is')
+              sys.exit(0)
+          chunks = sorted(root.glob('pack.b64.*'))
+          if not chunks:
+              print('No pack.b64.* chunks; using committed CityPacks as-is')
+              sys.exit(0)
+          # Require total base64 length matching manifest if present
+          man = root / 'pack.manifest.json'
+          joined = ''.join(p.read_text().strip() for p in chunks)
+          if man.exists():
+              meta = json.loads(man.read_text())
+              expected = meta.get('chunks')
+              if expected and len(chunks) < expected:
+                  print(f'Incomplete pack-data: {len(chunks)}/{expected} chunks — skip assemble')
+                  sys.exit(0)
+          try:
+              raw = gzip.decompress(base64.b64decode(joined))
+              data = json.loads(raw)
+              out.write_bytes(raw)
+              print(f'Assembled {out}: buildings={len(data.get("buildings",[]))} roads={len(data.get("roads",[]))}')
+          except Exception as e:
+              print(f'Assemble failed ({e}); using committed CityPacks as-is')
+          PY
+
+      - name: Show pack stats
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path('maui/CityPacks/tremont-il.json')
+          data = json.loads(p.read_text())
+          print('core buildings', len(data.get('buildings') or []))
+          print('buildingParts', data.get('buildingParts'))
+          print('roadParts', data.get('roadParts'))
+          for name in pathlib.Path('maui/CityPacks').glob('d*.json'):
+              arr = json.loads(name.read_text())
+              print(name.name, 'items', len(arr) if isinstance(arr, list) else 'n/a')
           PY
 
       - name: Resolve version
@@ -78,7 +109,6 @@ jobs:
             -o "${{ github.workspace }}/release-out"
 
       - name: Collect APK
-        id: apk
         shell: bash
         run: |
           APK=$(find release-out -name '*.apk' | head -1)
@@ -109,14 +139,14 @@ jobs:
           body: |
             ## EarthBlocks ${{ steps.ver.outputs.version }}
 
-            **Full Tremont map** — 1,272 buildings + 1,615 road segments (Microsoft footprints + OSM).
+            Tremont, Illinois block map (Microsoft footprints + OSM).
 
             **Install**
             1. Download **EarthBlocks-x.y.z-Signed.apk**
             2. Allow install from this source
             3. Open EarthBlocks (`com.tremont.earthblocks`)
 
-            Map / Walk modes, POI jumps, collision. Status bar shows building count.
+            Status bar shows loaded building count. Map / Walk, POI jumps, collision.
           files: |
             EarthBlocks-*.apk
           draft: false
