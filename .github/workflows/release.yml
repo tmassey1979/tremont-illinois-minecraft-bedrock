@@ -21,6 +21,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Stage CityPacks into Resources/Raw (reliable MauiAsset embed)
+        shell: bash
+        run: |
+          mkdir -p maui/EarthBlocksApp/Resources/Raw/CityPacks
+          cp -v maui/CityPacks/*.json maui/EarthBlocksApp/Resources/Raw/CityPacks/ || true
+          echo "Staged files:"
+          ls -la maui/EarthBlocksApp/Resources/Raw/CityPacks/ | head -50
+          python3 - <<'PY2'
+          import json, pathlib
+          root = pathlib.Path('maui/EarthBlocksApp/Resources/Raw/CityPacks')
+          core = json.loads((root/'tremont-il.json').read_text())
+          print('core buildings', len(core.get('buildings') or []))
+          print('buildingParts', len(core.get('buildingParts') or []))
+          ds = list(root.glob('d*.json'))
+          print('d parts on disk', len(ds))
+          for f in sorted(ds)[:3]:
+              arr = json.loads(f.read_text())
+              print(f.name, len(arr))
+          PY2
+
       - name: Assemble full Tremont pack (optional)
         shell: bash
         run: |
@@ -35,7 +55,6 @@ jobs:
           if not chunks:
               print('No pack.b64.* chunks; using committed CityPacks as-is')
               sys.exit(0)
-          # Require total base64 length matching manifest if present
           man = root / 'pack.manifest.json'
           joined = ''.join(p.read_text().strip() for p in chunks)
           if man.exists():
@@ -63,16 +82,19 @@ jobs:
           print('core buildings', len(data.get('buildings') or []))
           print('buildingParts', data.get('buildingParts'))
           print('roadParts', data.get('roadParts'))
-          for name in pathlib.Path('maui/CityPacks').glob('d*.json'):
+          for name in sorted(pathlib.Path('maui/CityPacks').glob('d*.json')):
               arr = json.loads(name.read_text())
-              print(name.name, 'items', len(arr) if isinstance(arr, list) else 'n/a')
+              print(name.name, 'items', len(arr) if isinstance(arr, list) else type(arr))
+          for name in sorted(pathlib.Path('maui/CityPacks').glob('r*.json')):
+              arr = json.loads(name.read_text())
+              print(name.name, 'items', len(arr) if isinstance(arr, list) else type(arr))
           PY
 
       - name: Resolve version
         id: ver
         shell: bash
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ -n "${{ github.event.inputs.version }}" ]; then
             V="${{ github.event.inputs.version }}"
           else
             V="${GITHUB_REF_NAME#v}"
@@ -141,12 +163,12 @@ jobs:
 
             Tremont, Illinois block map (Microsoft footprints + OSM).
 
+            Status bar shows building + road counts. Uninstall old app first.
+
             **Install**
             1. Download **EarthBlocks-x.y.z-Signed.apk**
             2. Allow install from this source
-            3. Open EarthBlocks (`com.tremont.earthblocks`)
-
-            Status bar shows loaded building count. Map / Walk, POI jumps, collision.
+            3. Open EarthBlocks
           files: |
             EarthBlocks-*.apk
           draft: false
