@@ -80,8 +80,8 @@ public partial class MainPage : ContentPage
     async void OnAbout(object? s, EventArgs e)
     {
         var p = _pack;
-        var body = p == null ? "EarthBlocks 0.3.6\nNo pack."
-            : $"EarthBlocks 0.3.6\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads\n\nWalk: slider turns · hold to move\n\ncom.tremont.earthblocks";
+        var body = p == null ? "EarthBlocks 0.3.11\nNo pack."
+            : $"EarthBlocks 0.3.11\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads\n\nWalk: slider turns · hold to move\n\ncom.tremont.earthblocks";
         await DisplayAlert("About", body, "OK");
     }
 
@@ -159,10 +159,8 @@ public partial class MainPage : ContentPage
         if (t == null) return;
         float dx = t.X - _lastX, dy = t.Y - _lastY;
         _lastX = t.X; _lastY = t.Y;
-
         if (_walkMode)
         {
-            const float dead = 18f;
             if (Math.Abs(dx) < 2 && Math.Abs(dy) < 2) return;
             if (Math.Abs(dy) >= Math.Abs(dx))
             { _moveFwd = dy < 0 ? 1f : -1f; _moveStrafe = 0; }
@@ -301,7 +299,6 @@ public partial class MainPage : ContentPage
         canvas.FillRectangle(0, 0, dirty.Width, horizon);
         canvas.FillColor = Color.FromRgb(45, 90, 50);
         canvas.FillRectangle(0, horizon, dirty.Width, dirty.Height - horizon);
-
         float cx = dirty.Width * 0.5f;
         float yawR = _yaw * (float)(Math.PI / 180.0);
         float cos = MathF.Cos(yawR), sin = MathF.Sin(yawR);
@@ -322,14 +319,12 @@ public partial class MainPage : ContentPage
             for (int k = 0; k < 8; k++)
                 if (corners[k].z > 0.5f) minD = Math.Min(minD, corners[k].z);
             if (minD > 130 || minD == float.MaxValue) return;
-
             PointF Proj((float x, float y, float z) c)
             {
                 float d = Math.Max(c.z, 0.5f);
                 float scale = 220f / d;
                 return new PointF(cx + c.x * scale, horizon - c.y * scale);
             }
-
             draws.Add((minD, () =>
             {
                 for (int e = 0; e < 4; e++)
@@ -359,9 +354,7 @@ public partial class MainPage : ContentPage
                 ProjectBox(b.Min[0], b.Min[1], b.Min[2], b.Max[0], Math.Max(b.Max[1], 3f), b.Max[2], Mat(b.Material));
             }
         }
-
         foreach (var item in draws.OrderByDescending(d => d.depth)) item.draw();
-
         canvas.StrokeColor = Colors.White; canvas.StrokeSize = 1;
         canvas.DrawLine(cx - 8, dirty.Height * 0.5f, cx + 8, dirty.Height * 0.5f);
         canvas.DrawLine(cx, dirty.Height * 0.5f - 8, cx, dirty.Height * 0.5f + 8);
@@ -438,6 +431,46 @@ public sealed class PackData
         }
         ReadSolids("buildings", pack.Buildings);
         ReadSolids("roads", pack.Roads);
+
+        async Task LoadPartArraysAsync(string prop, List<Solid> target)
+        {
+            if (!root.TryGetProperty(prop, out var arr) || arr.ValueKind != JsonValueKind.Array) return;
+            foreach (var el in arr.EnumerateArray())
+            {
+                var partName = el.GetString();
+                if (string.IsNullOrEmpty(partName)) continue;
+                var file = partName.Split('/').Last();
+                foreach (var logical in new[] { partName, "CityPacks/" + file, file })
+                {
+                    try
+                    {
+                        await using var ps = await FileSystem.OpenAppPackageFileAsync(logical);
+                        using var pr = new StreamReader(ps);
+                        var pjson = await pr.ReadToEndAsync();
+                        using var pdoc = JsonDocument.Parse(pjson);
+                        if (pdoc.RootElement.ValueKind != JsonValueKind.Array) continue;
+                        foreach (var pe in pdoc.RootElement.EnumerateArray())
+                        {
+                            var s = new Solid
+                            {
+                                Id = pe.TryGetProperty("id", out var id) ? id.GetString() : null,
+                                Material = pe.TryGetProperty("material", out var m) ? m.GetString() : "residential",
+                            };
+                            if (pe.TryGetProperty("min", out var mn))
+                                s.Min = mn.EnumerateArray().Select(x => x.GetSingle()).ToArray();
+                            if (pe.TryGetProperty("max", out var mx))
+                                s.Max = mx.EnumerateArray().Select(x => x.GetSingle()).ToArray();
+                            target.Add(s);
+                        }
+                        break;
+                    }
+                    catch { }
+                }
+            }
+        }
+        await LoadPartArraysAsync("buildingParts", pack.Buildings);
+        await LoadPartArraysAsync("roadParts", pack.Roads);
+
         if (root.TryGetProperty("pois", out var pois))
         {
             foreach (var el in pois.EnumerateArray())
