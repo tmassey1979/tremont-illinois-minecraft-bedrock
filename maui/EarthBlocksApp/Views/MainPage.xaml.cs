@@ -80,8 +80,8 @@ public partial class MainPage : ContentPage
     async void OnAbout(object? s, EventArgs e)
     {
         var p = _pack;
-        var body = p == null ? "EarthBlocks 0.3.11\nNo pack."
-            : $"EarthBlocks 0.3.11\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads\n\nWalk: slider turns · hold to move\n\ncom.tremont.earthblocks";
+        var body = p == null ? "EarthBlocks 0.3.12\nNo pack."
+            : $"EarthBlocks 0.3.12\n{p.Name}\n{p.Buildings.Count} buildings · {p.Roads.Count} roads\n{p.Streets.Count} street labels\n\nWalk: slider turns · hold to move\n\ncom.tremont.earthblocks";
         await DisplayAlert("About", body, "OK");
     }
 
@@ -121,7 +121,7 @@ public partial class MainPage : ContentPage
     {
         HintLabel.Text = _walkMode
             ? "Hold ↑ forward · ↓ back · ←→ strafe · slider turns"
-            : "Map: pan · +/- zoom";
+            : "Map: pan · +/- zoom · street names when zoomed in";
     }
 
     void SyncYawUi()
@@ -286,6 +286,21 @@ public partial class MainPage : ContentPage
             var s = W(p.Position[0], p.Position[2]);
             canvas.FillColor = Colors.White; canvas.FillCircle(s.X, s.Y, 3);
         }
+        // Street name labels (map mode, when zoomed in)
+        if (_mpp < 1.6f && _pack.Streets.Count > 0)
+        {
+            canvas.FontSize = 11;
+            canvas.FontColor = Color.FromRgba(255, 245, 200, 220);
+            foreach (var st in _pack.Streets)
+            {
+                if (st.Position is not { Length: >= 3 } || string.IsNullOrEmpty(st.Name)) continue;
+                float dx = st.Position[0] - _camX, dz = st.Position[2] - _camZ;
+                if (Math.Abs(dx) > 280 || Math.Abs(dz) > 280) continue;
+                var p = W(st.Position[0], st.Position[2]);
+                if (p.X < -40 || p.X > dirty.Width + 40 || p.Y < -20 || p.Y > dirty.Height + 20) continue;
+                canvas.DrawString(st.Name, p.X, p.Y, HorizontalAlignment.Center);
+            }
+        }
         canvas.FillColor = Colors.Yellow; canvas.FillCircle(cx, cy, 7);
         canvas.FontColor = Colors.White; canvas.FontSize = 12;
         canvas.DrawString($"{_camX:0}, {_camZ:0}", 12, dirty.Height - 28, HorizontalAlignment.Left);
@@ -387,6 +402,7 @@ public sealed class PackData
     public List<Solid> Buildings { get; set; } = new();
     public List<Solid> Roads { get; set; } = new();
     public List<Poi> Pois { get; set; } = new();
+    public List<Street> Streets { get; set; } = new();
     public float[]? Spawn { get; set; }
 
     public sealed class Solid
@@ -397,6 +413,7 @@ public sealed class PackData
         public string? Material { get; set; }
     }
     public sealed class Poi { public string? Name { get; set; } public float[]? Position { get; set; } public string? Type { get; set; } }
+    public sealed class Street { public string? Name { get; set; } public float[]? Position { get; set; } }
 
     public static async Task<PackData> LoadAllBundledAsync()
     {
@@ -483,6 +500,16 @@ public sealed class PackData
                 if (el.TryGetProperty("position", out var pp))
                     p.Position = pp.EnumerateArray().Select(x => x.GetSingle()).ToArray();
                 pack.Pois.Add(p);
+            }
+        }
+        if (root.TryGetProperty("streets", out var streets) && streets.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var el in streets.EnumerateArray())
+            {
+                var st = new Street { Name = el.TryGetProperty("name", out var sn) ? sn.GetString() : null };
+                if (el.TryGetProperty("position", out var spp))
+                    st.Position = spp.EnumerateArray().Select(x => x.GetSingle()).ToArray();
+                pack.Streets.Add(st);
             }
         }
         return pack;
