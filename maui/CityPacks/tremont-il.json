@@ -4,7 +4,7 @@
   "name": "Tremont, Illinois",
   "origin": { "lat": 40.512, "lon": -89.51 },
   "chunkSize": 64,
-  "notes": "Landmarks + d0-d5 (300 MS footprints). Status should show ~308 buildings.",
+  "notes": "Landmarks + d0-d6 (350 MS). Expected ~358 buildings. Full 1272 via remaining d7-d25.",
   "materials": {
     "school": "#8B4513",
     "church": "#708090",
@@ -44,8 +44,9 @@
     "CityPacks/d2.json",
     "CityPacks/d3.json",
     "CityPacks/d4.json",
-    "CityPacks/d5.json"
+    "CityPacks/d5.json",
+    "CityPacks/d6.json"
   ],
   "roadParts": [],
-  "stats": { "landmarks": 8, "detailParts": 6, "expectedBuildings": 308 }
+  "stats": { "landmarks": 8, "detailParts": 7, "expectedBuildings": 358 }
 }
