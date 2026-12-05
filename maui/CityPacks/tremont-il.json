@@ -4,7 +4,7 @@
   "name": "Tremont, Illinois",
   "origin": { "lat": 40.512, "lon": -89.51 },
   "chunkSize": 64,
-  "notes": "Landmarks + d0-d6 (350 MS). Expected ~358 buildings. Full 1272 via remaining d7-d25.",
+  "notes": "Landmarks + buildingParts d0-d25 (1264 MS). Loader skips missing parts. Target 1272 buildings.",
   "materials": {
     "school": "#8B4513",
     "church": "#708090",
@@ -45,8 +45,27 @@
     "CityPacks/d3.json",
     "CityPacks/d4.json",
     "CityPacks/d5.json",
-    "CityPacks/d6.json"
+    "CityPacks/d6.json",
+    "CityPacks/d7.json",
+    "CityPacks/d8.json",
+    "CityPacks/d9.json",
+    "CityPacks/d10.json",
+    "CityPacks/d11.json",
+    "CityPacks/d12.json",
+    "CityPacks/d13.json",
+    "CityPacks/d14.json",
+    "CityPacks/d15.json",
+    "CityPacks/d16.json",
+    "CityPacks/d17.json",
+    "CityPacks/d18.json",
+    "CityPacks/d19.json",
+    "CityPacks/d20.json",
+    "CityPacks/d21.json",
+    "CityPacks/d22.json",
+    "CityPacks/d23.json",
+    "CityPacks/d24.json",
+    "CityPacks/d25.json"
   ],
   "roadParts": [],
-  "stats": { "landmarks": 8, "detailParts": 7, "expectedBuildings": 358 }
+  "stats": { "landmarks": 8, "msTotal": 1264, "expectedBuildings": 1272 }
 }
