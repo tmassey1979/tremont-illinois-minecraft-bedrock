@@ -1,18 +1,25 @@
-# Tremont pack data honesty
+# Tremont pack data
 
-## Verified (POI / known landmarks)
+## Buildings — full Microsoft footprints
 
-High school, elementary, Methodist, Baptist, library, post office, fire dept, Perdue's.
+**Source:** Illinois DNR statewide building footprints (Microsoft AI polygons)
 
-Centers from coords used in the Minecraft pipeline. Footprint sizes are approximate meters, not surveyed CAD.
+Query bbox: `-89.505, 40.510, -89.465, 40.545` (Tremont area)
 
-## Estimated (`est_*` ids)
+- **1264** building polygons → axis-aligned boxes in pack meters
+- Origin: lat 40.512, lon -89.510 (same as Minecraft project)
+- Heights estimated from footprint area (4–8 m)
+- Material heuristic: small residential, larger commercial/civic
+- Landmark boxes (school, library, fire, etc.) kept as named overlays
 
-- Extra road stubs near the core
-- Small residential boxes along those roads
+Raw export also saved in project artifacts as `tremont_ms_buildings.geojson` and full pack `tremont-il-full.json`.
 
-For walk-testing density only. **Replace with Microsoft building footprints / OSM when the GeoJSON pipeline is re-run.**
+Part files under `CityPacks/tremont-buildings-*.json` + `tremont-roads-*.json` are loaded via `buildingParts` / `roadParts` in the core pack.
 
-## Materials
+## Roads
 
-`residential` = tan house shells. Landmark materials unchanged.
+OpenStreetMap highways for the same bbox (~1615 AABB segments).
+
+## POIs
+
+Verified: library, schools, churches, fire, post office, Perdue's.
