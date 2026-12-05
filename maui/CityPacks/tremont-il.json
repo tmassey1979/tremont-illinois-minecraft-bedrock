@@ -4,7 +4,7 @@
   "name": "Tremont, Illinois",
   "origin": { "lat": 40.512, "lon": -89.51 },
   "chunkSize": 64,
-  "notes": "Landmarks + d0/d1 (100 MS footprints nearest spawn). Zoom out on Map mode to see density.",
+  "notes": "Landmarks + d0/d1/d2 (150 MS footprints nearest spawn). More parts landing continuously.",
   "materials": {
     "school": "#8B4513",
     "church": "#708090",
@@ -40,8 +40,9 @@
   "spawn": { "position": [1566, 1.7, 1513], "yaw": 0 },
   "buildingParts": [
     "CityPacks/d0.json",
-    "CityPacks/d1.json"
+    "CityPacks/d1.json",
+    "CityPacks/d2.json"
   ],
   "roadParts": [],
-  "stats": { "landmarks": 8, "detailParts": 2, "expectedBuildings": 108 }
+  "stats": { "landmarks": 8, "detailParts": 3, "expectedBuildings": 158 }
 }
