@@ -1,33 +1,24 @@
-# Install EarthBlocks on Android
+# Install EarthBlocks (release)
 
-## Get the APK
+## From a GitHub Release (recommended)
 
-1. Open [Actions → MAUI Android](https://github.com/tmassey1979/tremont-illinois-minecraft-bedrock/actions/workflows/maui-android.yml)
-2. Open the latest **green** run
-3. Download artifact **earthblocks-android**
-4. Unzip — use **`com.tremont.earthblocks-Signed.apk`**
+1. Open **Releases**: https://github.com/tmassey1979/tremont-illinois-minecraft-bedrock/releases
+2. Download **EarthBlocks-x.y.z-Signed.apk** (or the plain `.apk`)
+3. Install on your phone (allow unknown sources if asked)
+4. Package id: `com.tremont.earthblocks`
 
-Or use a file already shared from the project folder (`EarthBlocks.apk`).
+## From Actions artifact (CI build)
 
-## Install
+1. Actions → **MAUI Android** → latest green run
+2. Download **earthblocks-android**
+3. Use `com.tremont.earthblocks-Signed.apk`
 
-1. Copy the APK to your phone (Drive, USB, Messages, etc.)
-2. Open the file on the phone
-3. If Android blocks it: **Settings → allow installs from that app/source**
-4. Install
+## Trigger a new release
 
-Package id: `com.tremont.earthblocks`  
-Needs a **64-bit ARM** phone (almost all modern devices).
+- **Actions → Release EarthBlocks APK → Run workflow** and set version (e.g. `0.2.0`)
+- Or push a tag: `git tag v0.2.0 && git push origin v0.2.0`
 
 ## First launch
 
-- Status line shows pack name + building/POI counts
-- **Map** — drag to pan, +/- zoom, POI buttons
-- **Walk** — left half move, right half look, collision, minimap
-- **Library / Fire / HS / Suburb / POIs** — jump camera
-
-Spawn is near **Tremont District Public Library**.
-
-## Rebuild
-
-Push to `maui/**` or **Actions → MAUI Android → Run workflow**.
+- Status shows pack name + building counts (full MS footprints when parts load)
+- **Map** / **Walk**, POI jumps, **Home**, **About**
